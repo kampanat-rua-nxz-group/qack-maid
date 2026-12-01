@@ -264,7 +264,7 @@ end`);
       if (selector === ".loopLine") {
         // A horizontal SVG line has zero height, so locator.hover() rejects it.
         const border = (await outer.locator(selector).first().boundingBox())!;
-        await page.mouse.move(border.x + border.width / 2, border.y);
+        await page.mouse.move(border.x + border.width / 2, border.y + border.height / 2);
       } else {
         await outer.locator(selector).hover();
       }
