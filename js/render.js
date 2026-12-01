@@ -1,7 +1,7 @@
 // Render: Source -> Preview via mermaid.render(), error banner (summary,
 // Go to line, raw Details), jump-to-line.
 // Runtime calls: applyZoom() (zoom-pan.js), updatePresentAvailability()
-// (presentation/mode.js).
+// (presentation/mode.js), setSourceCollapsed() and sourcePaneEl (editor.js).
 
 let renderSeq = 0;
 
@@ -39,6 +39,7 @@ function jumpToLine(lineNum) {
   let charIndex = 0;
   for (let i = 0; i < lineNum - 1 && i < lines.length; i++) charIndex += lines[i].length + 1;
   const lineText = lines[lineNum - 1] || "";
+  if (sourcePaneEl.classList.contains("collapsed")) setSourceCollapsed(false);
   sourceEl.focus();
   sourceEl.setSelectionRange(charIndex, charIndex + lineText.length);
   const lineHeight = parseFloat(getComputedStyle(sourceEl).lineHeight);

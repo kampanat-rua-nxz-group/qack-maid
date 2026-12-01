@@ -10,6 +10,7 @@ const LEGACY_SOURCE_KEY = "qack-maid:source"; // read once for migration
 const THEME_KEY = "qack-maid:theme";
 const PREVIEW_BG_KEY = "qack-maid:preview-bg";
 const SPLIT_KEY = "qack-maid:split";
+const SOURCE_COLLAPSED_KEY = "qack-maid:source-collapsed";
 
 const STORAGE_FULL_TEXT = "Storage is full. Delete diagrams you no longer need.";
 

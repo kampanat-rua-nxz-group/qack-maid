@@ -88,6 +88,34 @@ splitterEl.addEventListener("dblclick", () => {
   localStorage.setItem(SPLIT_KEY, 50);
 });
 
+// Source collapse (desktop only; CSS ignores the class at mobile widths).
+const sourceCollapseEl = document.getElementById("source-collapse");
+
+function setSourceCollapsed(collapsed) {
+  sourcePaneEl.classList.toggle("collapsed", collapsed);
+  sourceCollapseEl.setAttribute("aria-expanded", String(!collapsed));
+  sourceCollapseEl.textContent = collapsed ? "»" : "«";
+  const label = collapsed ? "Expand source" : "Collapse source";
+  sourceCollapseEl.title = label;
+  sourceCollapseEl.setAttribute("aria-label", label);
+  try {
+    if (collapsed) localStorage.setItem(SOURCE_COLLAPSED_KEY, "1");
+    else localStorage.removeItem(SOURCE_COLLAPSED_KEY);
+  } catch (err) {
+    // preference only; the pane still toggles for this session
+  }
+}
+
+sourceCollapseEl.addEventListener("click", () => {
+  setSourceCollapsed(!sourcePaneEl.classList.contains("collapsed"));
+});
+
+try {
+  if (localStorage.getItem(SOURCE_COLLAPSED_KEY) === "1") setSourceCollapsed(true);
+} catch (err) {
+  // storage unavailable; start expanded
+}
+
 function formatMermaid(code) {
   const lines = code
     .split("\n")

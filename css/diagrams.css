@@ -13,23 +13,6 @@
     background: var(--panel);
     overflow: hidden;
   }
-  #diagram-list .pane-label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  /* Ghost icon button (button.css .btn-ghost .btn-icon .btn-sm). */
-  #diagram-collapse {
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border-color: transparent;
-    background: none;
-    color: var(--muted);
-    line-height: 1;
-  }
-  #diagram-collapse:hover { background: var(--hover); color: var(--text); }
-  #diagram-collapse:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
   #diagram-new { margin: 4px 12px 8px; }
   #diagram-items {
     flex: 1;

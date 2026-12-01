@@ -42,6 +42,7 @@
        the Preview pane past the screen and scroll the whole page. */
     .pane { min-height: 0; }
     #splitter { display: none; }
+    #source-collapse { display: none; }
 
     /* Two-row header: logo and actions on top, the two pickers split 50/50
        below. Present (mouse only) still fits the top row at 390px. */
@@ -63,7 +64,7 @@
     .menu-list button { min-height: 44px; }
     .diagram-open { min-height: 44px; }
     .diagram-row-menu { min-width: 44px; min-height: 44px; justify-content: center; }
-    #diagram-collapse { width: 44px; height: 44px; }
+    .pane-collapse { width: 44px; height: 44px; }
   }
   #color-row {
     display: none;
