@@ -1,5 +1,5 @@
 // Source editing: debounced Render, Cmd/Ctrl+Enter and Cmd/Ctrl+S shortcuts,
-// mobile tabs, splitter, Format.
+// mobile pane tabs, splitter, Format.
 // Load time needs: shared.js. Runtime calls: render(), runExport(), autosaveSource().
 
 let debounceTimer;
@@ -23,12 +23,30 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    document.querySelectorAll(".pane").forEach((p) => p.classList.remove("active-pane"));
-    document.querySelector('.pane[data-pane="' + btn.dataset.pane + '"]').classList.add("active-pane");
+// Mobile pane tabs (ARIA tabs pattern): roving tabindex, arrows/Home/End move
+// and select, the selected tab alone is in the Tab order.
+const tabBtns = [...document.querySelectorAll(".tab-btn")];
+
+function selectTab(btn) {
+  tabBtns.forEach((b) => {
+    const on = b === btn;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll(".pane").forEach((p) => p.classList.remove("active-pane"));
+  document.querySelector('.pane[data-pane="' + btn.dataset.pane + '"]').classList.add("active-pane");
+}
+
+tabBtns.forEach((btn, i) => {
+  btn.addEventListener("click", () => selectTab(btn));
+  btn.addEventListener("keydown", (e) => {
+    const n = tabBtns.length;
+    const next = { ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    selectTab(tabBtns[next]);
+    tabBtns[next].focus();
   });
 });
 

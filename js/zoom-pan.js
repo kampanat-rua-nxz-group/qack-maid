@@ -124,6 +124,8 @@ function panBy(dx, dy) {
 previewWrapEl.addEventListener("pointerdown", (e) => {
   // left button only, and never steal a click meant for selecting text/links
   if (e.button !== 0) return;
+  // The error banner's Go to line button and Details toggle need real clicks.
+  if (e.target.closest && e.target.closest("#error-banner")) return;
   // Issue #7: never start a pan from the toolbar (exit control + tool
   // buttons) — they must stay clickable even when the diagram overflows.
   if (presenting && e.target.closest && e.target.closest("#presentation-toolbar")) return;

@@ -81,10 +81,14 @@ function canPresent() {
   return !!previewEl.querySelector("svg") && !previewEl.classList.contains("has-error");
 }
 
+const PRESENT_BLOCKED = "Fix the error to present";
+
+// aria-disabled keeps the button focusable and clickable, so a click can say why it is off.
 function updatePresentAvailability() {
   const ok = canPresent();
-  presentBtn.disabled = !ok;
-  presentBtn.title = ok ? "F present · Esc exit" : "Fix the error to present";
+  presentBtn.setAttribute("aria-disabled", String(!ok));
+  presentBtn.title = ok ? "F present · Esc exit" : PRESENT_BLOCKED;
+  document.getElementById("present-reason").textContent = ok ? "" : PRESENT_BLOCKED;
 }
 
 function setZoomControlsDisabled(disabled) {
@@ -244,7 +248,7 @@ document.addEventListener("fullscreenchange", () => {
   }
 });
 
-presentBtn.addEventListener("click", () => enterPresentation());
+presentBtn.addEventListener("click", () => (canPresent() ? enterPresentation() : showToast(PRESENT_BLOCKED)));
 presentationExitEl.addEventListener("click", () => exitPresentation());
 
 document.addEventListener("keydown", (e) => {

@@ -54,12 +54,13 @@
       <button type="button" role="menuitem" data-export="copy-png">PNG image</button>
     </div>
   </div>
-  <button id="present" type="button" class="btn">Present</button>
+  <button id="present" type="button" class="btn" aria-describedby="present-reason">Present</button>
+  <span id="present-reason" hidden></span>
 </header>
-<div class="mobile-tabs">
-  <button type="button" class="tab-btn" data-pane="diagrams">Diagrams</button>
-  <button type="button" class="tab-btn active" data-pane="source">Source</button>
-  <button type="button" class="tab-btn" data-pane="preview">Preview</button>
+<div class="mobile-tabs" role="tablist" aria-label="Panes">
+  <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="diagram-list" tabindex="-1" data-pane="diagrams">Diagrams</button>
+  <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="pane-source" data-pane="source">Source</button>
+  <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="pane-preview" tabindex="-1" data-pane="preview">Preview</button>
 </div>
 <div class="workspace">
 <aside id="diagram-list" class="pane" data-pane="diagrams">
@@ -68,21 +69,27 @@
   <ul id="diagram-items"></ul>
 </aside>
 <main>
-  <div class="pane active-pane" data-pane="source">
+  <div class="pane active-pane" id="pane-source" data-pane="source">
     <div class="pane-label">Mermaid source</div>
     <div class="source-editor">
       <div class="source-gutter" aria-hidden="true"><div class="source-gutter-lines"></div></div>
       <div class="source-body">
         <pre class="source-highlight" aria-hidden="true"><code></code></pre>
-        <textarea id="source" wrap="off" spellcheck="false" autocomplete="off"></textarea>
+        <textarea id="source" aria-label="Mermaid source" wrap="off" spellcheck="false" autocomplete="off"></textarea>
       </div>
     </div>
   </div>
   <div id="splitter"></div>
-  <div class="pane" data-pane="preview">
+  <div class="pane" id="pane-preview" data-pane="preview">
     <div class="pane-label">Preview <span id="preview-status"></span></div>
     <div class="preview-wrap">
-      <div id="error-banner"></div>
+      <div id="error-banner">
+        <div class="error-head">
+          <span class="error-summary" aria-live="polite"></span>
+          <button type="button" class="btn btn-sm error-jump" hidden></button>
+        </div>
+        <details class="error-details"><summary>Details</summary><pre class="error-raw"></pre></details>
+      </div>
       <div id="preview"></div>
       <div id="presentation-toolbar" class="presentation-toolbar">
         <button id="tool-pointer" type="button" class="btn presentation-tool" aria-pressed="true" title="Pointer">Pointer</button>

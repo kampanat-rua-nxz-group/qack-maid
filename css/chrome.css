@@ -38,7 +38,32 @@
     .pane[data-pane="source"] { flex: 1 1 auto; }
     .pane[data-pane="preview"] { border-left: none; }
     .pane.active-pane { display: flex; }
+    /* Flex items default to min-height: auto, which lets a tall diagram grow
+       the Preview pane past the screen and scroll the whole page. */
+    .pane { min-height: 0; }
     #splitter { display: none; }
+
+    /* Two-row header: logo and actions on top, the two pickers split 50/50
+       below. Present (mouse only) still fits the top row at 390px. */
+    header { gap: 8px; padding: 8px 12px; }
+    header .btn { padding: 0 10px; }
+    header .spacer { order: 1; }
+    #format, #export-menu, #present { order: 2; }
+    #theme-menu, #preview-bg-menu { order: 3; flex: 1 1 calc(50% - 4px); }
+    #color-row { order: 4; flex-basis: 100%; flex-wrap: wrap; }
+    .picker .menu-trigger { width: 100%; }
+    .picker .caret { margin-left: auto; }
+    #preview-bg-menu .menu-list { left: auto; right: 0; }
+  }
+
+  /* Touch screens: 44px minimum targets (WCAG 2.5.5 / platform guidelines). */
+  @media (pointer: coarse) {
+    .btn, .btn-sm, .mobile-tabs button { min-height: 44px; }
+    .zoom-controls button { min-width: 44px; height: 44px; }
+    .menu-list button { min-height: 44px; }
+    .diagram-open { min-height: 44px; }
+    .diagram-row-menu { min-width: 44px; min-height: 44px; justify-content: center; }
+    #diagram-collapse { width: 44px; height: 44px; }
   }
   #color-row {
     display: none;
@@ -50,7 +75,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
   }
   #color-row input[type="color"] {
@@ -68,7 +93,7 @@
     justify-content: space-between;
     gap: 12px;
     padding: 4px 16px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     border-top: 1px solid var(--border);
   }
@@ -79,7 +104,7 @@
     flex: none;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    font-size: 10px;
+    font-size: 12px;
   }
   .qack-logo {
     display: block;

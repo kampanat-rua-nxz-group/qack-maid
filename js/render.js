@@ -1,4 +1,5 @@
-// Render: Source -> Preview via mermaid.render(), error banner, jump-to-line.
+// Render: Source -> Preview via mermaid.render(), error banner (summary,
+// Go to line, raw Details), jump-to-line.
 // Runtime calls: applyZoom() (zoom-pan.js), updatePresentAvailability()
 // (presentation/mode.js).
 
@@ -9,8 +10,7 @@ async function render() {
   if (!code) {
     previewEl.innerHTML = "";
     previewEl.classList.remove("has-error");
-    errorEl.classList.remove("show", "jumpable");
-    markSourceErrorLine(null);
+    clearRenderError();
     previewStatusEl.textContent = "";
     updatePresentAvailability();
     return;
@@ -21,26 +21,11 @@ async function render() {
     const { svg } = await mermaid.render(id, code);
     previewEl.innerHTML = svg;
     previewEl.classList.remove("has-error");
-    errorEl.classList.remove("show", "jumpable");
-    markSourceErrorLine(null);
+    clearRenderError();
     applyZoom();
   } catch (err) {
     previewEl.classList.add("has-error");
-    const message = (err && err.message) ? err.message : String(err);
-    errorEl.textContent = message;
-    errorEl.classList.add("show");
-    const lineMatch = message.match(/line\s+(\d+)/i);
-    if (lineMatch) {
-      errorEl.dataset.line = lineMatch[1];
-      errorEl.classList.add("jumpable");
-      errorEl.title = "Click to jump to line " + lineMatch[1];
-      markSourceErrorLine(parseInt(lineMatch[1], 10));
-    } else {
-      markSourceErrorLine(null);
-      delete errorEl.dataset.line;
-      errorEl.classList.remove("jumpable");
-      errorEl.title = "";
-    }
+    showRenderError((err && err.message) ? err.message : String(err));
     // remove any stray error DOM mermaid injects outside #preview
     document.querySelectorAll('[id^="dqueue-"], [id^="d' + id + '"]').forEach(n => n.remove());
   } finally {
@@ -60,7 +45,61 @@ function jumpToLine(lineNum) {
   sourceEl.scrollTop = Math.max(0, (lineNum - 1) * lineHeight - sourceEl.clientHeight / 2);
 }
 
-errorEl.addEventListener("click", () => {
+// Error banner: a plain summary (a polite live region), a Go to line button,
+// and Mermaid's raw parser text folded under Details.
+const errorSummaryEl = errorEl.querySelector(".error-summary");
+const errorJumpEl = errorEl.querySelector(".error-jump");
+const errorDetailsEl = errorEl.querySelector(".error-details");
+const errorRawEl = errorEl.querySelector(".error-raw");
+
+// Write only on change, so a screen reader announces a new error once rather
+// than on every re-render while the same error stands.
+function setErrorSummary(text) {
+  if (errorSummaryEl.textContent !== text) errorSummaryEl.textContent = text;
+}
+
+function summarizeRenderError(message, line) {
+  if (line) return "Syntax error on line " + line;
+  const first = message.split("\n")[0].trim();
+  return first.length > 120 ? first.slice(0, 117) + "…" : first;
+}
+
+function showRenderError(message) {
+  const lineMatch = message.match(/line\s+(\d+)/i);
+  const line = lineMatch ? lineMatch[1] : null;
+  const summary = summarizeRenderError(message, line);
+  errorEl.classList.add("show"); // visible before the live text changes
+  setErrorSummary(summary);
+  errorRawEl.textContent = message;
+  errorDetailsEl.hidden = message.trim() === summary;
+  if (line) {
+    errorEl.dataset.line = line;
+    errorEl.classList.add("jumpable");
+    errorEl.title = "Click to jump to line " + line;
+    errorJumpEl.textContent = "Go to line " + line;
+    errorJumpEl.hidden = false;
+    markSourceErrorLine(parseInt(line, 10));
+  } else {
+    delete errorEl.dataset.line;
+    errorEl.classList.remove("jumpable");
+    errorEl.title = "";
+    errorJumpEl.hidden = true;
+    markSourceErrorLine(null);
+  }
+}
+
+function clearRenderError() {
+  errorEl.classList.remove("show", "jumpable");
+  delete errorEl.dataset.line;
+  errorEl.title = "";
+  setErrorSummary("");
+  errorJumpEl.hidden = true;
+  errorDetailsEl.open = false;
+  markSourceErrorLine(null);
+}
+
+errorEl.addEventListener("click", (e) => {
+  if (e.target.closest && e.target.closest(".error-details")) return; // Details toggles, never jumps
   const line = errorEl.dataset.line;
   if (!line) return;
   jumpToLine(parseInt(line, 10));

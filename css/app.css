@@ -147,7 +147,7 @@
   }
   #splitter:hover::after, #splitter.dragging::after { background: var(--accent); }
   .pane-label {
-    font-size: 11px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--muted);
@@ -194,14 +194,26 @@
     background: var(--error-bg);
     border: 1px solid var(--error-border);
     color: var(--error-text);
-    font-size: 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    white-space: pre-wrap;
+    font-size: 13px;
     z-index: 2;
+    cursor: default;
   }
   #error-banner.show { display: block; }
   #error-banner.jumpable { cursor: pointer; }
   #error-banner.jumpable:hover { border-color: var(--accent); }
+  .error-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .error-summary { font-weight: 600; }
+  .error-jump { flex: none; }
+  .error-details { margin-top: 6px; }
+  .error-details summary { cursor: pointer; font-size: 12px; width: max-content; }
+  .error-raw {
+    margin: 6px 0 0;
+    max-height: 9em;
+    overflow: auto;
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre-wrap;
+  }
   .zoom-controls {
     position: absolute;
     bottom: 12px;
@@ -235,7 +247,7 @@
   #zoom-reset { font-size: 12px; font-weight: 600; }
   .zoom-divider { width: 1px; height: 16px; margin: 0 2px; background: var(--border); }
   #zoom-level {
-    font-size: 11px;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
     color: var(--muted);
     min-width: 38px;

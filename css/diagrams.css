@@ -61,7 +61,7 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .diagram-time { font-size: 11px; color: var(--muted); }
+  .diagram-time { font-size: 12px; color: var(--muted); }
   /* Ghost icon button, inset from the row's right edge. */
   .diagram-row-menu { flex: 0 0 auto; padding: 4px 6px; margin-right: 6px; color: var(--muted); }
   /* Collapse is desktop only; a stored collapsed flag must not empty the mobile tab. */
