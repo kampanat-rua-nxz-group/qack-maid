@@ -1,9 +1,23 @@
 // Render: Source -> Preview via mermaid.render(), error banner (summary,
 // Go to line, raw Details), jump-to-line.
-// Runtime calls: applyZoom() (zoom-pan.js), updatePresentAvailability()
+// Runtime calls: c4ToFlowchart() (c4-layout.js), applyZoom() (zoom-pan.js), updatePresentAvailability()
 // (presentation/mode.js), setSourceCollapsed() and sourcePaneEl (editor.js).
 
 let renderSeq = 0;
+
+// C4 Source renders through its flowchart translation. If that fails, Mermaid's
+// own C4 renderer runs on the Source, so errors keep their Source line numbers.
+async function renderSvg(id, code) {
+  const flow = c4ToFlowchart(code);
+  if (flow) {
+    try {
+      return (await mermaid.render(id, flow)).svg;
+    } catch {
+      document.querySelectorAll('[id^="d' + id + '"]').forEach(n => n.remove());
+    }
+  }
+  return (await mermaid.render(id, code)).svg;
+}
 
 async function render() {
   const code = sourceEl.value.trim();
@@ -18,7 +32,7 @@ async function render() {
   previewStatusEl.textContent = "Rendering…";
   const id = "graph-" + (++renderSeq);
   try {
-    const { svg } = await mermaid.render(id, code);
+    const svg = await renderSvg(id, code);
     previewEl.innerHTML = svg;
     previewEl.classList.remove("has-error");
     clearRenderError();
