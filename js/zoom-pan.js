@@ -38,18 +38,30 @@ new ResizeObserver(() => {
   }
 }).observe(previewWrapEl);
 
-document.getElementById("zoom-in").addEventListener("click", () => {
+function zoomIn() {
   zoomLevel = Math.min(3, +(zoomLevel + 0.15).toFixed(2));
   applyZoom();
-});
-document.getElementById("zoom-out").addEventListener("click", () => {
+}
+function zoomOut() {
   zoomLevel = Math.max(0.25, +(zoomLevel - 0.15).toFixed(2));
   applyZoom();
-});
-document.getElementById("zoom-reset").addEventListener("click", () => {
+}
+function zoomReset() {
   zoomLevel = 1;
   resetPan();
   applyZoom();
+}
+document.getElementById("zoom-in").addEventListener("click", zoomIn);
+document.getElementById("zoom-out").addEventListener("click", zoomOut);
+document.getElementById("zoom-reset").addEventListener("click", zoomReset);
+// Cmd/Ctrl +, -, 0 would otherwise zoom the whole page (browser zoom); route
+// them to the Preview zoom. Presentation mode has its own +/- keys.
+document.addEventListener("keydown", (e) => {
+  if (presenting || !(e.metaKey || e.ctrlKey) || e.altKey) return;
+  const action = { "=": zoomIn, "+": zoomIn, "-": zoomOut, "_": zoomOut, "0": zoomReset }[e.key];
+  if (!action) return;
+  e.preventDefault();
+  action();
 });
 previewWrapEl.addEventListener("wheel", (e) => {
   if (presenting) {

@@ -44,6 +44,27 @@ test.describe("zoom controls", () => {
     await page.locator("#zoom-reset").click();
     await expect(page.locator("#zoom-level")).toHaveText("100%");
   });
+
+  test("Cmd/Ctrl +, -, 0 zoom the Preview instead of the whole page", async ({ page }) => {
+    await page.locator("#preview svg").waitFor();
+    // Record whether the browser's own page zoom would still run.
+    await page.evaluate(() => {
+      (window as any).__zoomKeysDefaulted = 0;
+      window.addEventListener("keydown", (e) => {
+        if ("=+-_0".includes(e.key) && !e.defaultPrevented) (window as any).__zoomKeysDefaulted++;
+      });
+    });
+    const level = page.locator("#zoom-level");
+    await page.keyboard.press("ControlOrMeta+Equal");
+    await expect(level).toHaveText("115%");
+    await page.keyboard.press("ControlOrMeta+Shift+Equal"); // "+" on US layouts
+    await expect(level).toHaveText("130%");
+    await page.keyboard.press("ControlOrMeta+Minus");
+    await expect(level).toHaveText("115%");
+    await page.keyboard.press("ControlOrMeta+Digit0");
+    await expect(level).toHaveText("100%");
+    expect(await page.evaluate(() => (window as any).__zoomKeysDefaulted)).toBe(0);
+  });
 });
 
 test.describe("theme pickers", () => {
