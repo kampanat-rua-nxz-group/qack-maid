@@ -1,69 +1,49 @@
 /* Base styles: theme tokens, header, toast, panes, splitter,
-   Source editor, Preview, zoom controls. Loads first of three stylesheets;
+   Source editor, Preview, zoom controls. Loads right after kaew.css (tokens, glass).
    app.css, presentation.css, chrome.css keep the original cascade order. */
 
+  /* Names used by the feature stylesheets, mapped to Kaew (css/kaew.css). */
   :root {
-    --bg: #ffffff;
-    --panel: #f5f5f7;
-    --border: #d8d8dc;
-    --text: #1a1a1e;
-    --muted: #6b6b74;
-    --accent: #2f6fed;
-    --error-bg: #fdecec;
-    --error-border: #e0554f;
-    --error-text: #9c1f1a;
-    /* Control tokens (button.css, menu.css), modeled on shadcn/ui's neutral theme. */
-    --primary: #1a1a1e;
-    --primary-fg: #ffffff;
-    --popover: #ffffff;
-    --hover: #f0f0f3;
-    --destructive: #dc2626;
-    --ring: color-mix(in srgb, var(--accent) 45%, transparent);
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --bg: var(--surface);
+    --panel: var(--surface-2);
+    --border: var(--line);
+    --text: var(--ink);
+    --muted: var(--ink-muted);
+    --error-bg: var(--fail-soft);
+    --error-text: var(--fail);
+    --destructive: var(--fail);
+    --ring: var(--focus);
+    /* Exported PNGs are filled with this, so it stays apart from the page surface. */
+    --preview-bg: #ffffff;
     /* Source syntax colors (css/source-editor.css). */
     --tok-diagram: #7c3aed;
     --tok-keyword: #c2410c;
     --tok-arrow: #0f766e;
     --tok-label: #1d4ed8;
     --tok-string: #15803d;
-    --tok-comment: #6b6b74;
+    --tok-comment: var(--ink-muted);
     /* Masks tinted by background color: menu caret and picked-option check. */
     --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.4 5.8 10 11 4.2' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #16161a;
-      --panel: #1e1e24;
-      --border: #33333c;
-      --text: #eaeaef;
-      --muted: #9a9aa5;
-      --accent: #6c9bff;
-      --error-bg: #3a1c1c;
-      --error-border: #b6473f;
-      --error-text: #ff8f88;
-      --primary: #eaeaef;
-      --primary-fg: #16161a;
-      --popover: #1e1e24;
-      --hover: #2a2a31;
-      --destructive: #e5484d;
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+      --preview-bg: #16161a;
       --tok-diagram: #c4a1ff;
       --tok-keyword: #ffa56b;
       --tok-arrow: #5eead4;
       --tok-label: #8fb4ff;
       --tok-string: #86d99a;
-      --tok-comment: #8a8a96;
     }
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
     height: 100%;
-    background: var(--bg);
+    background: var(--ground);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
   }
   body {
     display: flex;
@@ -72,15 +52,14 @@
   header {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    border-bottom: 1px solid var(--border);
+    gap: 8px;
+    padding: 12px 20px;
     flex-wrap: wrap;
   }
   header h1 {
-    font-size: 17px;
-    font-weight: 800;
-    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0 8px 0 0;
     letter-spacing: -0.02em;
   }
   /* Solid accent: weight carries the emphasis, not a gradient fill. */
@@ -90,31 +69,30 @@
     font: inherit;
     font-size: 13px;
     padding: 6px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
     background: var(--panel);
     color: var(--text);
     cursor: pointer;
   }
   button:hover, select:hover { background: var(--hover); }
+  button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   #toast {
     position: fixed;
     bottom: 28px;
     left: 50%;
-    transform: translate(-50%, 8px);
-    padding: 8px 14px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--panel);
-    color: var(--text);
-    font-size: 12px;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    transform: translate(-50%, 24px) scale(0.92);
+    padding: 12px 20px;
+    border-radius: 22px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.15s ease, transform 0.15s ease;
+    transition: opacity var(--fade-base), transform var(--spring-base);
     z-index: 50;
   }
-  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
   main {
     flex: 1;
     display: flex;
@@ -126,12 +104,15 @@
     display: flex;
     flex-direction: column;
     position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg-plus);
+    background: var(--bg);
   }
   .pane[data-pane="source"] { flex: 0 0 var(--split, 50%); }
-  .pane[data-pane="preview"] { flex: 1 1 auto; border-left: 1px solid var(--border); }
+  .pane[data-pane="preview"] { flex: 1 1 auto; background: var(--preview-bg); }
   #splitter {
-    flex: 0 0 6px;
-    width: 6px;
+    flex: 0 0 12px;
+    width: 12px;
     cursor: col-resize;
     background: transparent;
     position: relative;
@@ -139,39 +120,41 @@
   #splitter::after {
     content: "";
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 2px;
-    width: 2px;
-    background: var(--border);
+    top: calc(50% - 24px);
+    left: 4px;
+    width: 4px;
+    height: 48px;
+    border-radius: 2px;
+    background: var(--line-strong);
+    transition: top var(--spring-fast), height var(--spring-fast), background-color var(--fade-fast);
   }
-  #splitter:hover::after, #splitter.dragging::after { background: var(--accent); }
+  #splitter:hover::after, #splitter.dragging::after { top: calc(50% - 40px); height: 80px; background: var(--accent); }
   .pane-label {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: 13px;
+    font-weight: 600;
     color: var(--muted);
-    padding: 8px 12px 4px;
-    /* Same height with or without a 24px collapse button, so labels line up. */
+    padding: 8px 8px 4px 16px;
+    /* Same height with or without a 28px collapse button, so labels line up. */
     display: flex;
     align-items: center;
     box-sizing: border-box;
-    min-height: 36px;
+    min-height: 40px;
   }
   /* Pane label with a collapse button at its right edge (Diagrams, Source). */
   #diagram-list .pane-label, #pane-source .pane-label { justify-content: space-between; }
-  /* Ghost icon button (button.css .btn-ghost .btn-icon .btn-sm). */
+  /* Ghost icon button. */
   .pane-collapse {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     padding: 0;
-    border-color: transparent;
+    border-radius: 14px;
     background: none;
     color: var(--muted);
     line-height: 1;
+    transition: border-radius var(--spring-fast), background-color var(--fade-fast);
   }
   .pane-collapse:hover { background: var(--hover); color: var(--text); }
-  .pane-collapse:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
+  .pane-collapse:active { border-radius: var(--radius-sm); }
   /* Source collapse is desktop only, like the sidebar's. */
   @media (min-width: 721px) {
     #pane-source.collapsed { flex-basis: 40px; }
@@ -179,10 +162,9 @@
     #pane-source.collapsed .pane-collapse { font-size: 13px; }
     #pane-source.collapsed .source-editor,
     #pane-source.collapsed + #splitter { display: none; }
+    #pane-source.collapsed ~ #pane-preview { margin-left: 12px; }
   }
   #preview-status {
-    text-transform: none;
-    letter-spacing: normal;
     color: var(--accent);
     margin-left: 4px;
   }
@@ -190,7 +172,7 @@
     flex: 1;
     position: relative;
     overflow: hidden;
-    background: var(--bg);
+    background: var(--preview-bg);
   }
   .preview-wrap[data-preview="light"] { background: #ffffff; }
   .preview-wrap[data-preview="dark"] { background: #16161a; }
@@ -217,9 +199,8 @@
     top: 0;
     margin: 8px 12px 0;
     padding: 10px 12px;
-    border-radius: 6px;
+    border-radius: var(--radius-lg);
     background: var(--error-bg);
-    border: 1px solid var(--error-border);
     color: var(--error-text);
     font-size: 13px;
     z-index: 2;
@@ -227,7 +208,7 @@
   }
   #error-banner.show { display: block; }
   #error-banner.jumpable { cursor: pointer; }
-  #error-banner.jumpable:hover { border-color: var(--accent); }
+  #error-banner.jumpable:hover { box-shadow: 0 0 0 2px var(--accent); }
   .error-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .error-summary { font-weight: 600; }
   .error-jump { flex: none; }
@@ -243,40 +224,36 @@
   }
   .zoom-controls {
     position: absolute;
-    bottom: 12px;
-    right: 12px;
+    bottom: 16px;
+    right: 16px;
     display: flex;
     align-items: center;
-    gap: 4px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 3px;
-    box-shadow: var(--shadow-md);
+    gap: 2px;
+    border-radius: 24px;
+    padding: 6px;
     z-index: 3;
   }
-  /* Borderless icon buttons inside one bordered group, like the row menu trigger. */
+  /* Plain buttons on one floating glass bar. Radius = bar radius minus its padding. */
   .zoom-controls button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 6px;
-    border-color: transparent;
-    border-radius: 5px;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 18px;
     background: none;
-    color: var(--muted);
+    color: var(--text);
+    transition: border-radius var(--spring-fast), background-color var(--fade-fast);
   }
-  .zoom-controls button:hover:not(:disabled) { color: var(--text); background: var(--hover); }
-  .zoom-controls button:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
+  .zoom-controls button:hover:not(:disabled) { background: var(--hover); }
+  .zoom-controls button:active:not(:disabled) { border-radius: var(--radius-sm); }
   .zoom-controls button:disabled { opacity: 0.4; cursor: default; }
-  #zoom-reset { font-size: 12px; font-weight: 600; }
-  .zoom-divider { width: 1px; height: 16px; margin: 0 2px; background: var(--border); }
+  #zoom-reset { padding: 0 12px; font-weight: 600; }
+  .zoom-divider { width: 1px; height: 16px; margin: 0 4px; background: var(--line-strong); }
   #zoom-level {
-    font-size: 12px;
+    font-size: 13px;
     font-variant-numeric: tabular-nums;
-    color: var(--muted);
-    min-width: 38px;
+    min-width: 44px;
     text-align: center;
   }

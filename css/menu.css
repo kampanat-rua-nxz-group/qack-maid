@@ -1,5 +1,5 @@
 /* Header popup menus: Export and the theme pickers, wired by wireMenu() in
-   shared.js. Styled after shadcn/ui's Dropdown Menu; the trigger itself is a
+   shared.js. The panels are Kaew glass (.k-glass--text); the trigger is a
    .btn from button.css. Loads after app.css (tokens) and button.css, and before
    chrome.css, whose narrow-screen override re-anchors .menu-list. */
 
@@ -12,52 +12,52 @@
     opacity: 0.6;
     -webkit-mask: var(--chevron) no-repeat center / contain;
     mask: var(--chevron) no-repeat center / contain;
-    transition: transform 0.15s ease-out, opacity 0.15s;
+    transition: transform var(--spring-fast), opacity var(--fade-fast);
   }
   .menu-trigger:hover .caret, .menu.open .caret { opacity: 1; }
   .menu.open .caret { transform: rotate(180deg); }
-  /* Open trigger keeps its hover look, like shadcn's data-[state=open]. */
-  .menu.open .btn { background: var(--hover); }
-  .menu.open .btn-primary { background: color-mix(in srgb, var(--primary) 88%, var(--bg)); }
+  /* Open trigger keeps its hover look and squares off. */
+  .menu.open .btn { border-radius: var(--radius-md); background: var(--surface-3); }
+  .menu.open .btn-primary { background: var(--accent-hover); }
 
   /* Panel shared with the sidebar row menu (.diagram-row-actions). */
   .menu-list, .diagram-row-actions {
     flex-direction: column;
-    padding: 4px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--popover);
-    box-shadow: var(--shadow-md);
+    padding: 6px;
+    border-radius: var(--radius-lg-plus);
     z-index: 20;
   }
   .menu-list {
     display: none;
     position: absolute;
-    top: calc(100% + 4px);
+    top: calc(100% + 8px);
     right: 0;
-    min-width: 190px;
+    min-width: 208px;
+    transform-origin: 100% 0;
   }
-  .menu.open .menu-list { display: flex; animation: menu-in 0.12s ease-out; }
-  .diagram-row-actions { animation: menu-in 0.12s ease-out; }
+  .menu.open .menu-list { display: flex; animation: menu-in var(--spring-fast); }
+  .diagram-row-actions { transform-origin: 100% 0; animation: menu-in var(--spring-fast); }
   @keyframes menu-in {
-    from { opacity: 0; transform: scale(0.96); }
+    from { opacity: 0; transform: scale(0.85); }
   }
   @media (prefers-reduced-motion: reduce) {
     .menu.open .menu-list, .diagram-row-actions { animation: none; }
   }
 
-  /* Items: shadcn's DropdownMenuItem (px-2 py-1.5 text-sm, rounded-sm). */
+  /* Items. Radius = panel radius minus its padding. */
   .menu-list button, .diagram-row-actions [role="menuitem"] {
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
-    padding: 6px 8px;
+    min-height: 36px;
+    padding: 6px 12px;
     border: none;
-    border-radius: 4px;
+    border-radius: 14px;
     background: none;
     color: var(--text);
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 500;
     text-align: left;
   }
   .menu-list button:hover, .menu-list button:focus-visible,
@@ -69,30 +69,29 @@
   .diagram-row-actions [role="menuitem"].danger { color: var(--destructive); }
   .diagram-row-actions [role="menuitem"].danger:hover,
   .diagram-row-actions [role="menuitem"].danger:focus-visible {
-    background: color-mix(in srgb, var(--destructive) 12%, transparent);
+    background: var(--fail-soft);
   }
-  /* Shortcut hint: shadcn's DropdownMenuShortcut. */
+  /* Shortcut hint. Muted text passes 4.5:1 on .k-glass--text only, not on plain .k-glass. */
   .menu-list .hint {
     margin-left: auto;
-    font-size: 12px;
-    letter-spacing: 0.1em;
+    font-size: 13px;
+    letter-spacing: 0.06em;
     color: var(--muted);
   }
-  /* Label: shadcn's DropdownMenuLabel. */
   .menu-group {
-    padding: 6px 8px 4px;
-    font-size: 12px;
+    padding: 8px 12px 4px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--muted);
   }
-  .menu-divider { height: 1px; margin: 4px -4px; background: var(--border); }
+  .menu-divider { height: 1px; margin: 6px 12px; background: var(--line-strong); opacity: 0.5; }
 
   /* Pickers: label muted, value in full text color; the list opens rightward
      from the trigger and marks the picked option with a check, in the left
-     indicator slot like shadcn's DropdownMenuRadioItem. */
+     indicator slot. */
   .picker .menu-trigger { color: var(--muted); }
   .picker-value { color: var(--text); }
-  .picker .menu-list { left: 0; right: auto; min-width: 168px; }
+  .picker .menu-list { left: 0; right: auto; min-width: 184px; transform-origin: 0 0; }
   .menu-list [role="menuitemradio"]::before {
     content: "";
     flex: none;

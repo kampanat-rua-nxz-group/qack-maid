@@ -5,6 +5,7 @@
 <title>qack-maid</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧜</text></svg>" />
+<link rel="stylesheet" href="css/kaew.css" />
 <link rel="stylesheet" href="css/app.css" />
 <link rel="stylesheet" href="css/source-editor.css" />
 <link rel="stylesheet" href="css/button.css" />
@@ -12,13 +13,14 @@
 <link rel="stylesheet" href="css/presentation.css" />
 <link rel="stylesheet" href="css/chrome.css" />
 <link rel="stylesheet" href="css/diagrams.css" />
+<link rel="stylesheet" href="css/liquid.css" />
 </head>
 <body>
-<header>
+<header data-refract>
   <h1>QACK <span class="accent">MAID</span></h1>
   <div class="menu picker" id="theme-menu">
     <button type="button" class="btn menu-trigger" id="theme-trigger" aria-haspopup="menu" aria-expanded="false">Theme: <span class="picker-value">Auto</span><span class="caret" aria-hidden="true"></span></button>
-    <div class="menu-list" role="menu" aria-label="Diagram theme">
+    <div class="menu-list k-glass k-glass--text" role="menu" aria-label="Diagram theme">
       <button type="button" role="menuitemradio" aria-checked="true" data-value="auto">Auto</button>
       <button type="button" role="menuitemradio" aria-checked="false" data-value="default">Default</button>
       <button type="button" role="menuitemradio" aria-checked="false" data-value="dark">Dark</button>
@@ -30,7 +32,7 @@
   </div>
   <div class="menu picker" id="preview-bg-menu">
     <button type="button" class="btn menu-trigger" id="preview-bg-trigger" aria-haspopup="menu" aria-expanded="false">Preview: <span class="picker-value">Auto</span><span class="caret" aria-hidden="true"></span></button>
-    <div class="menu-list" role="menu" aria-label="Preview background">
+    <div class="menu-list k-glass k-glass--text" role="menu" aria-label="Preview background">
       <button type="button" role="menuitemradio" aria-checked="true" data-value="auto">Auto</button>
       <button type="button" role="menuitemradio" aria-checked="false" data-value="light">Light</button>
       <button type="button" role="menuitemradio" aria-checked="false" data-value="dark">Dark</button>
@@ -47,7 +49,7 @@
   <button id="format" type="button" class="btn">Format</button>
   <div class="menu" id="export-menu">
     <button type="button" class="btn btn-primary menu-trigger" id="export-trigger" aria-haspopup="menu" aria-expanded="false">Export<span class="caret" aria-hidden="true"></span></button>
-    <div class="menu-list" role="menu" aria-labelledby="export-trigger">
+    <div class="menu-list k-glass k-glass--text" role="menu" aria-labelledby="export-trigger">
       <div class="menu-group">Download</div>
       <button type="button" role="menuitem" data-export="download-png">PNG file<span class="hint" id="png-shortcut"></span></button>
       <div class="menu-group">Copy to clipboard</div>
@@ -63,7 +65,7 @@
   <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="pane-preview" tabindex="-1" data-pane="preview">Preview</button>
 </div>
 <div class="workspace">
-<aside id="diagram-list" class="pane" data-pane="diagrams">
+<aside id="diagram-list" class="pane" data-refract data-pane="diagrams">
   <div class="pane-label">Diagrams <button id="diagram-collapse" class="pane-collapse" type="button" aria-expanded="true" title="Collapse">«</button></div>
   <button id="diagram-new" type="button" class="btn">+ New</button>
   <ul id="diagram-items"></ul>
@@ -91,14 +93,14 @@
         <details class="error-details"><summary>Details</summary><pre class="error-raw"></pre></details>
       </div>
       <div id="preview"></div>
-      <div id="presentation-toolbar" class="presentation-toolbar">
+      <div id="presentation-toolbar" class="presentation-toolbar k-glass" data-refract>
         <button id="tool-pointer" type="button" class="btn presentation-tool" aria-pressed="true" title="Pointer">Pointer</button>
         <button id="tool-laser" type="button" class="btn presentation-tool" aria-pressed="false" title="Laser">Laser</button>
         <input id="laser-color" type="color" title="Laser color" aria-label="Laser color" value="#dc2626" />
         <button id="presentation-exit" type="button" class="btn" title="Esc">Exit presentation</button>
       </div>
     </div>
-    <div class="zoom-controls">
+    <div class="zoom-controls k-glass" data-refract>
       <button id="zoom-out" type="button" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 8h9"/></svg></button>
       <span id="zoom-level" aria-live="polite">100%</span>
       <button id="zoom-in" type="button" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3.5 8h9M8 3.5v9"/></svg></button>
@@ -112,7 +114,7 @@
   <span>Offline Mermaid renderer. Autosaves to this browser only — nothing leaves your machine.</span>
   <span class="powered-by">Powered by <span class="qack-logo" role="img" aria-label="QACK Skills"></span></span>
 </footer>
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="toast" class="k-glass k-glass--text" role="status" aria-live="polite"></div>
 
 <script src="mermaid.min.js"></script>
 <script src="js/shared.js"></script>
@@ -135,6 +137,8 @@
 <script src="js/export/png.js"></script>
 <script src="js/export/menu.js"></script>
 <script src="js/diagrams/sidebar.js"></script>
+<script src="js/glass.js"></script>
+<script src="js/tab-drop.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

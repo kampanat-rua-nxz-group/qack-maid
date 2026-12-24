@@ -1,5 +1,5 @@
-/* Button variants modeled on shadcn/ui's Button: .btn is the outline variant;
-   add .btn-primary, .btn-ghost or .btn-destructive for the others, and
+/* Kaew buttons: a pill at rest that squeezes to an 8px corner when pressed.
+   .btn is the plain variant; add .btn-primary, .btn-ghost or .btn-destructive for the others, and
    .btn-sm / .btn-icon for sizes. Loads right after app.css (tokens), so
    feature stylesheets loaded later can override a variant for one control. */
 
@@ -8,52 +8,42 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    --h: 36px;
+    height: var(--h);
+    padding: 0 16px;
+    border: 0;
+    /* Half the height, not 9999px, so the spring has a real start value. */
+    border-radius: calc(var(--h) / 2);
     background: var(--bg);
     color: var(--text);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1;
     white-space: nowrap;
-    box-shadow: var(--shadow-xs);
-    transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
+    transition: border-radius var(--spring-fast), background-color var(--fade-fast), color var(--fade-fast);
   }
   .btn[hidden] { display: none; } /* display above would otherwise win over [hidden] */
-  .btn:hover { background: var(--hover); }
-  .btn:focus-visible {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--ring);
-  }
+  .btn:hover { background: var(--surface-3); }
+  .btn:active { border-radius: var(--radius-sm); }
   .btn:disabled { opacity: 0.5; pointer-events: none; }
   /* Still clickable, so a click can explain why it is off. */
   .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
   .btn[aria-disabled="true"]:hover { background: var(--bg); }
 
   .btn-primary {
-    border-color: var(--primary);
-    background: var(--primary);
-    color: var(--primary-fg);
+    background: var(--accent);
+    color: var(--on-accent);
   }
-  .btn-primary:hover { background: color-mix(in srgb, var(--primary) 88%, var(--bg)); }
+  .btn-primary:hover { background: var(--accent-hover); }
 
-  .btn-ghost {
-    border-color: transparent;
-    background: transparent;
-    box-shadow: none;
-  }
+  .btn-ghost { background: transparent; }
   .btn-ghost:hover { background: var(--hover); }
 
   .btn-destructive {
-    border-color: var(--destructive);
-    background: var(--destructive);
-    color: #fff;
+    background: var(--fail);
+    color: var(--on-fail);
   }
-  .btn-destructive:hover { background: color-mix(in srgb, var(--destructive) 88%, #000); }
+  .btn-destructive:hover { background: var(--fail-hover); }
 
-  .btn-sm { height: 28px; padding: 0 10px; gap: 4px; font-size: 12px; }
-  .btn-icon { width: 32px; padding: 0; }
-  .btn-icon.btn-sm { width: 28px; }
+  .btn-sm { --h: 30px; padding: 0 12px; gap: 4px; }
+  .btn-icon { width: var(--h); padding: 0; }

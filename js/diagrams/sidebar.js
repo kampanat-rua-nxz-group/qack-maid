@@ -81,7 +81,7 @@ function showRowMenu(row) {
   const fresh = diagramItemsEl.querySelector('.diagram-row[data-id="' + row.dataset.id + '"]');
   if (!fresh) return;
   const actions = document.createElement("div");
-  actions.className = "diagram-row-actions";
+  actions.className = "diagram-row-actions k-glass k-glass--text";
   actions.setAttribute("role", "menu");
   actions.setAttribute("aria-label", "Diagram actions");
   const divider = document.createElement("div");
@@ -113,7 +113,7 @@ function showDeleteConfirm() {
   buttons.className = "confirm-buttons";
   const cancel = actionButton("cancel-delete", "Cancel");
   buttons.append(cancel, actionButton("confirm-delete", "Delete", "danger"));
-  actions.className = "diagram-row-actions confirm";
+  actions.className = "diagram-row-actions confirm k-glass k-glass--text";
   actions.setAttribute("role", "alertdialog");
   actions.setAttribute("aria-label", "Confirm delete");
   actions.replaceChildren(title, hint, buttons);
