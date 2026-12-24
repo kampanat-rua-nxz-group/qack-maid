@@ -42,7 +42,7 @@ function syncSourceScroll() {
   sourceGutterLinesEl.style.transform = `translate(0, ${-sourceEl.scrollTop}px)`;
 }
 
-// Programmatic writes (session.js, Format) fire no input event.
+// Programmatic writes (session.js, replaceSource's fallback) fire no input event.
 (function installValueHook() {
   const proto = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
   Object.defineProperty(sourceEl, "value", {
