@@ -24,7 +24,6 @@ function applyZoom() {
       svg.style.height = (parseFloat(svg.dataset.baseHeight) * zoomLevel) + "px";
     }
   }
-  previewEl.classList.toggle("zoomed", zoomLevel !== 1);
   zoomLevelEl.textContent = Math.round(zoomLevel * 100) + "%";
   clampPan();
 }
@@ -110,6 +109,9 @@ function clampPan() {
   const svg = previewEl.querySelector("svg");
   if (!svg) return;
   const wrap = previewWrapEl.getBoundingClientRect();
+  // Every box in a hidden pane is 0x0, which would read as "out of sight" and add
+  // to the pan on each Render while the Source tab is open.
+  if (!wrap.width || !wrap.height) return;
   const box = svg.getBoundingClientRect(); // already reflects the current pan
   let dx = 0, dy = 0;
   if (box.right < wrap.left + PAN_KEEP_VISIBLE) dx = wrap.left + PAN_KEEP_VISIBLE - box.right;

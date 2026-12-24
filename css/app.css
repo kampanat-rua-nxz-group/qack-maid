@@ -176,7 +176,9 @@
   }
   .preview-wrap[data-preview="light"] { background: #ffffff; }
   .preview-wrap[data-preview="dark"] { background: #16161a; }
-  .preview-wrap { cursor: grab; }
+  /* One finger pans the diagram (js/zoom-pan.js); without this the browser takes the
+     drag over after a few pixels. Two fingers still zoom the page. */
+  .preview-wrap { cursor: grab; touch-action: pinch-zoom; }
   .preview-wrap.panning { cursor: grabbing; }
   .preview-wrap.presenting { cursor: default; }
   /* Issue #6: while presenting, grab/grabbing only applies once the zoomed
@@ -190,7 +192,6 @@
     align-items: flex-start;
     justify-content: center;
   }
-  #preview.zoomed { justify-content: flex-start; }
   #preview.has-error svg { opacity: 0.35; }
   #preview svg { max-width: 100%; height: auto; flex-shrink: 0; }
   #error-banner {
