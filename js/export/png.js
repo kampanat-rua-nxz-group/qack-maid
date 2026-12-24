@@ -56,22 +56,37 @@ function buildExportPngBlob() {
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
-// Recursively copies text nodes and b/strong/i/em formatting from an HTML
-// fragment into nested SVG <tspan>s, preserving bold/italic runs.
-function appendFormattedRuns(sourceNode, target) {
-  sourceNode.childNodes.forEach((node) => {
-    if (node.nodeType === Node.TEXT_NODE) {
-      target.appendChild(document.createTextNode(node.textContent));
-      return;
+// Splits a laid-out HTML label into the lines the browser shows, both explicit
+// <br> breaks and automatic wrapping. SVG <text> never wraps, so each line has
+// to be placed by hand. A line is { mid, runs }: mid is its vertical center in
+// client pixels, runs are { text, bold, italic }.
+function measureLabelLines(label) {
+  const lines = [];
+  const range = document.createRange();
+  const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const bold = !!node.parentElement.closest("b, strong");
+    const italic = !!node.parentElement.closest("i, em");
+    let run = null;
+    let offset = 0;
+    for (const char of node.data) { // by code point, so emoji stay whole
+      range.setStart(node, offset);
+      range.setEnd(node, (offset += char.length));
+      const rect = range.getClientRects()[0]; // none for collapsed whitespace
+      let line = lines[lines.length - 1];
+      const mid = rect && rect.top + rect.height / 2;
+      if (rect && (!line || mid - line.mid > rect.height / 2)) {
+        line = { mid, runs: [] };
+        lines.push(line);
+        run = null;
+      }
+      if (!line) continue; // whitespace before the first visible character
+      if (!run) line.runs.push(run = { text: "", bold, italic });
+      run.text += char;
     }
-    if (node.nodeType !== Node.ELEMENT_NODE) return;
-    const tag = node.tagName.toLowerCase();
-    const inner = document.createElementNS(SVG_NS, "tspan");
-    if (tag === "b" || tag === "strong") inner.setAttribute("font-weight", "bold");
-    if (tag === "i" || tag === "em") inner.setAttribute("font-style", "italic");
-    appendFormattedRuns(node, inner);
-    target.appendChild(inner);
-  });
+  }
+  return lines;
 }
 
 // Chrome/Firefox/Safari taint any canvas rasterized from an SVG that contains
@@ -79,50 +94,62 @@ function appendFormattedRuns(sourceNode, target) {
 // Replace each foreignObject label with an equivalent SVG <text> before export.
 function flattenLabelsForExport(svg) {
   const clone = svg.cloneNode(true);
-  const origFos = Array.from(svg.querySelectorAll("foreignObject"));
-  const cloneFos = Array.from(clone.querySelectorAll("foreignObject"));
-  origFos.forEach((fo, i) => {
-    const div = fo.querySelector("div");
-    const cloneFo = cloneFos[i];
-    if (!div || !cloneFo) return;
-    const pElements = Array.from(div.querySelectorAll("p"));
-    let lineHtmls = [];
-    if (pElements.length) {
-      // Mermaid puts explicit line breaks as <br> inside a single <p>, not separate <p>s.
-      pElements.forEach((p) => {
-        lineHtmls.push(...p.innerHTML.split(/<br\s*\/?>/i));
-      });
-    } else {
-      lineHtmls = [div.innerHTML];
-    }
-    if (!div.textContent.trim()) {
-      cloneFo.remove();
-      return;
-    }
-    const cs = getComputedStyle(div);
-    const fontSize = parseFloat(cs.fontSize) || 16;
-    const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.5;
-    const width = parseFloat(fo.getAttribute("width")) || 0;
-    const textAnchor = cs.textAlign === "left" ? "start" : cs.textAlign === "right" ? "end" : "middle";
-    const x = textAnchor === "middle" ? width / 2 : textAnchor === "end" ? width : 0;
-    const textEl = document.createElementNS(SVG_NS, "text");
-    // Strip quotes from font-family: quoted family names survive live DOM/inline SVG
-    // rendering fine, but break font resolution when this SVG is rasterized via an
-    // <img>/canvas pipeline, silently falling back to a default cursive-ish font.
-    textEl.setAttribute("font-family", cs.fontFamily.replace(/"/g, ""));
-    textEl.setAttribute("font-size", fontSize);
-    textEl.setAttribute("fill", cs.color);
-    lineHtmls.forEach((lineHtml, idx) => {
-      const lineTspan = document.createElementNS(SVG_NS, "tspan");
-      lineTspan.setAttribute("x", x);
-      lineTspan.setAttribute("y", idx * lineHeight + lineHeight * 0.7);
-      lineTspan.setAttribute("text-anchor", textAnchor);
-      const tmp = document.createElement("div");
-      tmp.innerHTML = lineHtml;
-      appendFormattedRuns(tmp, lineTspan);
-      textEl.appendChild(lineTspan);
+  // Measure in an off-screen copy: the Preview pane has no layout while the
+  // Source tab is showing on mobile.
+  const host = document.createElement("div");
+  host.style.cssText = "position:fixed;left:-99999px;top:0;visibility:hidden";
+  const measured = svg.cloneNode(true);
+  measured.style.width = (svg.viewBox?.baseVal?.width || 1000) + "px";
+  measured.style.maxWidth = "none";
+  host.appendChild(measured);
+  document.body.appendChild(host);
+  try {
+    const cloneFos = Array.from(clone.querySelectorAll("foreignObject"));
+    measured.querySelectorAll("foreignObject").forEach((fo, i) => {
+      const div = fo.querySelector("div");
+      if (!div) return;
+      if (!div.textContent.trim()) {
+        cloneFos[i].remove();
+        return;
+      }
+      cloneFos[i].replaceWith(labelToSvgText(fo, div));
     });
-    cloneFo.replaceWith(textEl);
-  });
+  } finally {
+    host.remove();
+  }
   return clone;
+}
+
+function labelToSvgText(fo, div) {
+  const cs = getComputedStyle(div);
+  const fontSize = parseFloat(cs.fontSize) || 16;
+  const lineHeight = parseFloat(cs.lineHeight) || fontSize * 1.5;
+  const width = parseFloat(fo.getAttribute("width")) || 0;
+  const foRect = fo.getBoundingClientRect();
+  const scale = foRect.width / width || 1; // client pixels per SVG unit
+  const textAnchor = cs.textAlign === "left" ? "start" : cs.textAlign === "right" ? "end" : "middle";
+  const x = textAnchor === "middle" ? width / 2 : textAnchor === "end" ? width : 0;
+  const textEl = document.createElementNS(SVG_NS, "text");
+  // Strip quotes from font-family: quoted family names survive live DOM/inline SVG
+  // rendering fine, but break font resolution when this SVG is rasterized via an
+  // <img>/canvas pipeline, silently falling back to a default cursive-ish font.
+  textEl.setAttribute("font-family", cs.fontFamily.replace(/"/g, ""));
+  textEl.setAttribute("font-size", fontSize);
+  textEl.setAttribute("fill", cs.color);
+  measureLabelLines(div).forEach(({ mid, runs }) => {
+    const lineTspan = document.createElementNS(SVG_NS, "tspan");
+    lineTspan.setAttribute("x", x);
+    // The baseline sits a little below the line's center.
+    lineTspan.setAttribute("y", (mid - foRect.top) / scale + lineHeight * 0.2);
+    lineTspan.setAttribute("text-anchor", textAnchor);
+    runs.forEach(({ text, bold, italic }) => {
+      const runTspan = document.createElementNS(SVG_NS, "tspan");
+      if (bold) runTspan.setAttribute("font-weight", "bold");
+      if (italic) runTspan.setAttribute("font-style", "italic");
+      runTspan.textContent = text;
+      lineTspan.appendChild(runTspan);
+    });
+    textEl.appendChild(lineTspan);
+  });
+  return textEl;
 }
