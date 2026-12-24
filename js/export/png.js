@@ -154,7 +154,10 @@ function labelToSvgText(fo, div) {
   const width = parseFloat(fo.getAttribute("width")) || 0;
   const foRect = fo.getBoundingClientRect();
   const scale = foRect.width / width || 1; // client pixels per SVG unit
-  const textAnchor = cs.textAlign === "left" ? "start" : cs.textAlign === "right" ? "end" : "middle";
+  // Mermaid wraps text in a <p>, whose alignment can differ from the div's. An
+  // unset alignment computes to "start", as in subgraph titles.
+  const align = getComputedStyle(div.querySelector("p") || div).textAlign;
+  const textAnchor = /^(left|start)$/.test(align) ? "start" : /^(right|end)$/.test(align) ? "end" : "middle";
   const x = textAnchor === "middle" ? width / 2 : textAnchor === "end" ? width : 0;
   const textEl = document.createElementNS(SVG_NS, "text");
   // Strip quotes from font-family: quoted family names survive live DOM/inline SVG
