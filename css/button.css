@@ -21,6 +21,7 @@
     box-shadow: var(--shadow-xs);
     transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s;
   }
+  .btn[hidden] { display: none; } /* display above would otherwise win over [hidden] */
   .btn:hover { background: var(--hover); }
   .btn:focus-visible {
     outline: none;
