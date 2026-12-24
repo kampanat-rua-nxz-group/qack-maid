@@ -54,6 +54,32 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(edge.text).toBeLessThanOrEqual(edge.background + 1); // [HTTPS] stays on its background
     });
 
+    test("every line starts where Preview starts it", async ({ page }) => {
+      const { preview, exported } = await page.evaluate(() => {
+        const svg = document.querySelector("#preview svg") as SVGSVGElement;
+        const lefts = (root: Element, selector: string) =>
+          [...root.querySelectorAll(selector)].flatMap((label) => {
+            const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+            const lines = [];
+            while (walker.nextNode()) {
+              const range = document.createRange();
+              range.selectNodeContents(walker.currentNode);
+              const left = range.getBoundingClientRect().left - root.getBoundingClientRect().left;
+              lines.push({ text: walker.currentNode.textContent, left });
+            }
+            return lines;
+          });
+        const preview = lefts(svg, "foreignObject");
+        const flat = flattenLabelsForExport(svg);
+        svg.replaceWith(flat); // same place and size as Preview
+        return { preview, exported: lefts(flat, "text:not(.flowchartTitleText)") };
+      });
+
+      expect(exported.map((line) => line.text)).toEqual(preview.map((line) => line.text));
+      expect(preview.map((line) => line.text)).toContain("[System]");
+      preview.forEach((line, i) => expect(Math.abs(exported[i].left - line.left), line.text!).toBeLessThan(1.5));
+    });
+
     test("box text is as white in the PNG as in Preview", async ({ page }) => {
       const svg = page.locator("#preview svg");
       const shot = (await svg.screenshot()).toString("base64");
