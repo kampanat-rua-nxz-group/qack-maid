@@ -7,22 +7,16 @@ import { test, expect, type Page, type Locator } from "@playwright/test";
 // acceptance criterion 7, plus AC 4-6 holding for sequence diagrams, and
 // AC 10 teardown.
 //
-// Verified selectors against the rendered sequence SVG (Mermaid 11.16.1,
+// Verified selectors against the rendered sequence SVG (Mermaid 13.0.0,
 // built-in `sequence` example — participants A="Client", B="Server", two
 // messages A->>B "Request" (solid) and B-->>A "Response" (dashed)):
 // - diagram type: svg[aria-roledescription="sequence"]
-// - participant top copy:    rect.actor.actor-top[name="A"|"B"]
-// - participant bottom copy: rect.actor.actor-bottom[name="A"|"B"]
-//   Each copy's rect + label live in their own wrapping <g> (the bottom
-//   copy's <g> has no id/class; the top copy's <g> has id="root-N" and
-//   data-id="A"|"B"). The two copies for one participant share the same
-//   `name` attribute value but are NOT otherwise correlated in markup — the
-//   app groups them by that shared `name`.
-// - message arrows: line.messageLine0 (solid) / line.messageLine1 (dashed),
-//   each with a stable data-id ("i0", "i1" in source order) and
-//   data-from/data-to attributes. Arrowhead markers and message text labels
-//   are not part of the highlightable edge unit (matches the flowchart
-//   edges, which don't include their labels either).
+// - participant copies: g.actor-top[data-id="A"|"B"] / g.actor-bottom[...],
+//   each holding its rect + label. The app groups the two copies by data-id.
+// - message arrows: line.messageLine0 (solid) / line.messageLine1 (dashed)
+//   inside g.message[data-id="m:A>B"|"m:B>A"], next to their .arrowhead.
+//   Message text labels are not part of the highlightable edge unit (matches
+//   the flowchart edges, which don't include their labels either).
 
 async function forceFullscreenFallback(page: Page) {
   await page.addInitScript(() => {
@@ -47,20 +41,19 @@ async function enterPresentation(page: Page) {
   await expect(page.locator(".preview-wrap")).toHaveClass(/presenting/);
 }
 
-// The wrapping <g> around one participant copy's rect + label — the element
-// the app actually classes as dim/focus (see PRESENTATION_HIGHLIGHT_MAP).
+// The <g> around one participant copy's rect + label — the element the app
+// actually classes as dim/focus (see PRESENTATION_HIGHLIGHT_MAP).
 function topGroupLocator(page: Page, name: string): Locator {
-  return page.locator(`#preview rect.actor.actor-top[name="${name}"]`).locator("xpath=..");
+  return page.locator(`#preview g.actor-top[data-id="${name}"]`);
 }
 
 function bottomGroupLocator(page: Page, name: string): Locator {
-  return page.locator(`#preview rect.actor.actor-bottom[name="${name}"]`).locator("xpath=..");
+  return page.locator(`#preview g.actor-bottom[data-id="${name}"]`);
 }
 
 function messageLocator(page: Page, dataId: string): Locator {
-  // Excludes the hit-area clone: cloneNode(false) copies data-id too, and
-  // the clone is inserted immediately after the real line (issue #3 pattern).
-  return page.locator(`#preview line[data-id="${dataId}"]:not(.presentation-hit-area)`);
+  // Excludes the hit-area clone, inserted immediately after the real line.
+  return page.locator(`#preview g.message[data-id="${dataId}"] > line:not(.presentation-hit-area)`);
 }
 
 test.describe("presentation mode — sequence spotlight (AC 7, AC 4-5 for sequence)", () => {
@@ -94,16 +87,17 @@ test.describe("presentation mode — sequence spotlight (AC 7, AC 4-5 for sequen
 
   test("hovering a participant dims message arrows too (strictly one element lit)", async ({ page }) => {
     const topA = topGroupLocator(page, "A");
-    const msg0 = messageLocator(page, "i0");
-    const msg1 = messageLocator(page, "i1");
+    const msg0 = messageLocator(page, "m:A>B");
+    const msg1 = messageLocator(page, "m:B>A");
 
     await topA.hover();
     await expect(msg0).toHaveClass(/presentation-dim/);
     await expect(msg1).toHaveClass(/presentation-dim/);
+    await expect(page.locator("#preview .arrowhead.presentation-dim")).toHaveCount(2);
   });
 
   test("hovering a message arrow highlights it and dims participants (AC 4 for sequence)", async ({ page }) => {
-    const msg0 = messageLocator(page, "i0");
+    const msg0 = messageLocator(page, "m:A>B");
     const topA = topGroupLocator(page, "A");
     const topB = topGroupLocator(page, "B");
 
@@ -130,7 +124,7 @@ test.describe("presentation mode — sequence spotlight (AC 7, AC 4-5 for sequen
   });
 
   test("a message arrow is pinnable by clicking within ~6px of the line (AC 5 for sequence)", async ({ page }) => {
-    const msg0 = messageLocator(page, "i0");
+    const msg0 = messageLocator(page, "m:A>B");
     const box = (await msg0.boundingBox())!;
     const x = box.x + box.width / 2;
     const y = box.y + box.height / 2 + 5;
@@ -182,12 +176,12 @@ test.describe("presentation mode — sequence stepping (AC 6 for sequence)", () 
     for (let i = 0; i < 6; i++) {
       await page.keyboard.press("ArrowRight");
     }
-    const litMessageCount = await page.locator("#preview line[data-et='message'].presentation-focus").count();
+    const litMessageCount = await page.locator("#preview g.message .presentation-focus").count();
     expect(litMessageCount).toBe(0);
   });
 
   test("a pinned message arrow counts as nothing pinned: ArrowRight pins the first participant", async ({ page }) => {
-    const msg0 = messageLocator(page, "i0");
+    const msg0 = messageLocator(page, "m:A>B");
     const box = (await msg0.boundingBox())!;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2 + 5);
     await expect(msg0).toHaveClass(/presentation-focus/);
@@ -208,7 +202,7 @@ test.describe("presentation mode — sequence teardown (AC 10 for sequence)", ()
     await enterPresentation(page);
     await topGroupLocator(page, "A").hover();
     await bottomGroupLocator(page, "B").click();
-    const msg0 = messageLocator(page, "i0");
+    const msg0 = messageLocator(page, "m:A>B");
     const box = (await msg0.boundingBox())!;
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 3);
     await page.keyboard.press("Escape"); // unpin
@@ -252,7 +246,7 @@ end`);
   });
 
   function frame(page: Page, condition: string) {
-    return page.locator('#preview g[data-et="control-structure"]')
+    return page.locator('#preview g.fragment')
       .filter({ has: page.locator(".loopText", { hasText: `[${condition}]` }) });
   }
 

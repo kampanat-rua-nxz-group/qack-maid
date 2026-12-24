@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { seedLibrary } from "./helpers/diagrams";
+import { comparePngWithPreview } from "./support/png-diff";
 
 const SOURCE = `flowchart TD
   A["BEGIN: lock row, apply change,<br/>re-check lock, INSERT audit"] --> B{"Duplicate symbol + network?"}
@@ -8,25 +9,30 @@ const SOURCE = `flowchart TD
   D --> E["ข้อความภาษาไทยยาวมากที่ต้องตัดบรรทัดเองโดยอัตโนมัติ"]
   E --> F["first<br/><br/>third"]`;
 
-// Lays the flattened export SVG out in the page and reports every label's lines
-// against the foreignObject box Mermaid sized for it.
+test.use({ deviceScaleFactor: 2 });
+
+// Lays the export SVG out in the page and reports every label's lines against
+// the box Mermaid sized for it.
 function exportedLabels() {
-  const svg = document.querySelector("#preview svg") as SVGSVGElement;
-  const boxes = [...svg.querySelectorAll(".node foreignObject")].map((fo) => ({
-    width: Number(fo.getAttribute("width")),
-    height: Number(fo.getAttribute("height")),
-  }));
-  const flat = flattenLabelsForExport(svg);
+  const flat = flattenLabelsForExport(document.querySelector("#preview svg") as SVGSVGElement);
   document.body.appendChild(flat);
-  const labels = [...flat.querySelectorAll(".node text")].map((text, i) => {
-    const box = (text as SVGTextElement).getBBox();
-    const lines = [...text.children] as SVGTSpanElement[];
+  const labels = [...flat.querySelectorAll(".node")].map((node) => {
+    const text = node.querySelector("text") as SVGTextElement;
+    const shape = (node.querySelector("rect, path") as SVGGraphicsElement).getBBox();
+    const box = text.getBBox();
+    const byY = new Map<number, string>(); // a line can hold several runs; only its first has a y
+    let y = Number(text.getAttribute("y"));
+    for (const part of text.children.length ? text.children : [text]) {
+      if (part.hasAttribute("y")) y = Number(part.getAttribute("y"));
+      byY.set(y, (byY.get(y) ?? "") + part.textContent);
+    }
+    const lines = [...byY].filter(([, t]) => t.trim());
     return {
-      lines: lines.map((l) => l.textContent!.trim()),
-      ys: lines.map((l) => Number(l.getAttribute("y"))),
-      bold: [...text.querySelectorAll("[font-weight=bold]")].map((t) => t.textContent).join(""),
-      overflowX: box.width - boxes[i].width,
-      overflowY: box.y + box.height - boxes[i].height,
+      lines: lines.map(([, t]) => t.trim()),
+      ys: lines.map(([y]) => y),
+      bold: [...text.querySelectorAll("[font-weight=bold]")].map((t) => t.textContent).join(" "),
+      overflowX: box.width - shape.width,
+      overflowY: box.height - shape.height,
     };
   });
   flat.remove();
@@ -45,14 +51,21 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     const labels = await page.evaluate(exportedLabels);
     expect(labels).toHaveLength(6);
     for (const label of labels) {
-      expect(label.overflowX).toBeLessThanOrEqual(6); // a hanging space at most
-      expect(label.overflowY).toBeLessThanOrEqual(1);
+      expect(label.overflowX).toBeLessThanOrEqual(0);
+      expect(label.overflowY).toBeLessThanOrEqual(0);
     }
     expect(labels[0].lines.length).toBeGreaterThan(2);
     expect(labels[2].lines.join(" ")).toBe("DEL cache keys (old + new)");
     expect(labels[3].bold).toBe("bold words that wrap");
     expect(labels[4].lines.join("")).toBe("ข้อความภาษาไทยยาวมากที่ต้องตัดบรรทัดเองโดยอัตโนมัติ");
     expect(labels[5].lines).toEqual(["first", "third"]); // the blank line keeps its space
-    expect(labels[5].ys[1] - labels[5].ys[0]).toBeCloseTo(48, 0);
+    expect(labels[5].ys[1] - labels[5].ys[0]).toBeCloseTo(32, 0);
+
+    const lines = await comparePngWithPreview(page);
+    expect(lines.length).toBeGreaterThan(10);
+    for (const line of lines) {
+      expect(line.preview, line.text).toBeGreaterThan(100);
+      expect(line.differing, line.text).toBeLessThan(0.02);
+    }
   });
 }

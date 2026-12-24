@@ -70,8 +70,9 @@ function c4ParseCall(line) {
   return args && { name: m[1], args, opens: !!m[3] };
 }
 
+// Labels use only <b> and <br/>: Mermaid draws other tags, such as <small>, as text.
 function c4Label(name, type, descr) {
-  let label = "<b>" + c4Escape(name) + "</b><br/><small>[" + c4Escape(type) + "]</small>";
+  let label = "<b>" + c4Escape(name) + "</b><br/>[" + c4Escape(type) + "]";
   if (descr) label += "<br/>" + c4Escape(descr);
   return label;
 }
@@ -150,7 +151,7 @@ function c4ToFlowchart(source) {
       if (!id) return null;
       const type = args.named.type || (name === "Boundary" ? a3 : C4_BOUNDARY_TYPES[name]);
       let text = "<b>" + c4Escape(label || alias) + "</b>";
-      if (type) text += "<br/><small>[" + c4Escape(type) + "]</small>";
+      if (type) text += "<br/>[" + c4Escape(type) + "]";
       out.push(pad() + "subgraph " + id + '["' + text + '"]');
       boundaryIds.push(id);
       depth++;
@@ -204,7 +205,7 @@ function c4ToFlowchart(source) {
     const to = ids.get(r.to);
     if (!from || !to) return null;
     let text = c4Escape(r.label);
-    if (r.techn) text += (text ? "<br/>" : "") + "<small>[" + c4Escape(r.techn) + "]</small>";
+    if (r.techn) text += (text ? "<br/>" : "") + "[" + c4Escape(r.techn) + "]";
     const arrow = r.both ? "<-->" : "-->";
     edges.push("  " + from + " " + arrow + (text ? '|"' + text + '"|' : "") + " " + to);
   }

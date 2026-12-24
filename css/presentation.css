@@ -20,6 +20,10 @@
     outline: 3px solid var(--accent);
     outline-offset: 2px;
   }
+  /* An arrowhead lights with its line, which carries the outline. */
+  .presentation-focus:is(.marker, .arrowhead) {
+    outline: none;
+  }
   .presentation-hit-area {
     /* !important: some diagrams' own inlined stylesheet carries an
        ID-scoped catch-all rule for the bare tag (e.g. sequence diagrams'

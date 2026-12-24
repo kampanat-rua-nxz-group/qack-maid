@@ -94,7 +94,8 @@ function measureLabelLines(label) {
 }
 
 // Chrome/Firefox/Safari taint any canvas rasterized from an SVG that contains
-// <foreignObject> (Mermaid uses it for every text label), regardless of origin.
+// <foreignObject>, regardless of origin. Mermaid 13 draws labels as SVG <text>,
+// so its diagrams pass through unchanged.
 // Replace each foreignObject label with an equivalent SVG <text> before export.
 function flattenLabelsForExport(svg) {
   const clone = svg.cloneNode(true);

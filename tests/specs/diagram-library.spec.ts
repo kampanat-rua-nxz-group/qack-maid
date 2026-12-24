@@ -25,7 +25,7 @@ test.describe("library storage", () => {
     const items = await page.evaluate(() => listDiagrams());
     expect(items).toHaveLength(1);
     expect(items[0].name).toBe("Untitled");
-    await expect(page.locator('#preview svg[aria-roledescription="flowchart-v2"]')).toBeVisible();
+    await expect(page.locator('#preview svg[aria-roledescription="flowchart"]')).toBeVisible();
   });
 
   test("migrates legacy Source verbatim and removes the key", async ({ page }) => {

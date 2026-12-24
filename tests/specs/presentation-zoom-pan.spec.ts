@@ -23,7 +23,7 @@ async function enterPresentation(page: Page) {
 }
 
 function nodeLocator(page: Page, letter: string): Locator {
-  return page.locator(`#preview g.node[id*="-flowchart-${letter}-"]`);
+  return page.locator(`#preview g.node[data-id="${letter}"]`);
 }
 
 async function ctrlWheel(page: Page, ticks: number, deltaYPerTick: number) {

@@ -40,12 +40,11 @@ async function renderSource(page: Page, source: string) {
   await expect(page.locator("#preview")).not.toHaveClass(/has-error/);
 }
 
-// Visible diagram text, without the SVG's <style> block.
+// Visible diagram text, with a space where a label wraps to its next line.
 function previewText(page: Page) {
   return page.evaluate(() => {
-    const svg = document.querySelector("#preview svg")!.cloneNode(true) as SVGSVGElement;
-    svg.querySelectorAll("style").forEach((n) => n.remove());
-    return svg.textContent || "";
+    const lines = document.querySelectorAll("#preview svg text:not(:has(tspan)), #preview svg tspan");
+    return [...lines].map((n) => n.textContent).join(" ");
   });
 }
 
@@ -60,14 +59,13 @@ async function edgesCrossingBoxes(page: Page) {
     const svg = document.querySelector("#preview svg") as SVGSVGElement;
     const nodes = Array.from(svg.querySelectorAll(".nodes g.node")).map((g) => {
       const r = (g as SVGGElement).getBoundingClientRect();
-      const id = (g.id.match(/flowchart-(.+)-\d+$/) || [])[1];
-      return { id, r };
+      return { id: g.getAttribute("data-id"), r };
     });
     const hits: string[] = [];
-    svg.querySelectorAll(".edgePaths path").forEach((p) => {
-      const path = p as SVGPathElement;
-      const m = (path.getAttribute("data-id") || path.id).match(/L_(c4_\d+)_(c4_\d+)_\d+$/);
-      if (!m) return;
+    svg.querySelectorAll(".edgePaths > g.edge").forEach((g) => {
+      const path = g.querySelector("path:not(.marker)") as SVGPathElement;
+      const m = g.getAttribute("data-id")!.match(/^L_(c4_\d+)_(c4_\d+)_\d+$/);
+      if (!m) throw new Error("unexpected edge id " + g.getAttribute("data-id"));
       const ctm = path.getScreenCTM()!;
       const len = path.getTotalLength();
       for (let s = 0; s <= len; s += 4) {
@@ -95,9 +93,9 @@ test.describe("C4 layout", () => {
 
   test("C4Context renders through the flowchart layout with no line crossing a box", async ({ page }) => {
     await renderSource(page, BANKING);
-    expect(await previewKind(page)).toBe("flowchart-v2");
+    expect(await previewKind(page)).toBe("flowchart");
     await expect(page.locator("#preview .nodes g.node")).toHaveCount(5);
-    await expect(page.locator("#preview .edgePaths path")).toHaveCount(4);
+    await expect(page.locator("#preview .edgePaths > g.edge")).toHaveCount(4);
     expect(await edgesCrossingBoxes(page)).toEqual([]);
     const text = await previewText(page);
     for (const s of ["System Context diagram for Internet Banking System", "Banking Customer A",
@@ -113,10 +111,10 @@ test.describe("C4 layout", () => {
 
   test("C4Container boundaries become nested groups with technology labels", async ({ page }) => {
     await renderSource(page, CONTAINERS);
-    expect(await previewKind(page)).toBe("flowchart-v2");
+    expect(await previewKind(page)).toBe("flowchart");
     await expect(page.locator("#preview .nodes g.node")).toHaveCount(6);
     await expect(page.locator("#preview g.cluster")).toHaveCount(2);
-    await expect(page.locator("#preview .edgePaths path")).toHaveCount(5);
+    await expect(page.locator("#preview .edgePaths > g.edge")).toHaveCount(5);
     expect(await edgesCrossingBoxes(page)).toEqual([]);
     const text = await previewText(page);
     for (const s of ["Shop", "[System]", "Core", "[Container]", "[Container: React]",

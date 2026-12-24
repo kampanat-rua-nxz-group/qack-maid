@@ -7,8 +7,9 @@ let renderSeq = 0;
 
 // C4 Source renders through its flowchart translation. If that fails, Mermaid's
 // own C4 renderer runs on the Source, so errors keep their Source line numbers.
-async function renderSvg(id, code) {
-  const flow = c4ToFlowchart(code);
+// Mermaid gets Source untrimmed: its line numbers count from the text it is given.
+async function renderSvg(id, source) {
+  const flow = c4ToFlowchart(source.trim());
   if (flow) {
     try {
       return (await mermaid.render(id, flow)).svg;
@@ -16,13 +17,12 @@ async function renderSvg(id, code) {
       document.querySelectorAll('[id^="d' + id + '"]').forEach(n => n.remove());
     }
   }
-  return (await mermaid.render(id, code)).svg;
+  return (await mermaid.render(id, source)).svg;
 }
 
 async function render() {
   const source = sourceEl.value;
-  const code = source.trim();
-  if (!code) {
+  if (!source.trim()) {
     previewEl.innerHTML = "";
     previewEl.classList.remove("has-error");
     clearRenderError();
@@ -33,14 +33,14 @@ async function render() {
   previewStatusEl.textContent = "Rendering…";
   const id = "graph-" + (++renderSeq);
   try {
-    const svg = await renderSvg(id, code);
+    const svg = await renderSvg(id, source);
     previewEl.innerHTML = svg;
     previewEl.classList.remove("has-error");
     clearRenderError();
     applyZoom();
   } catch (err) {
     previewEl.classList.add("has-error");
-    showRenderError((err && err.message) ? err.message : String(err), source);
+    showRenderError((err && err.message) ? err.message : String(err));
     // remove any stray error DOM mermaid injects outside #preview
     document.querySelectorAll('[id^="dqueue-"], [id^="d' + id + '"]').forEach(n => n.remove());
   } finally {
@@ -63,33 +63,6 @@ function jumpToLine(lineNum) {
   sourceEl.scrollTop = Math.max(0, (lineNum - 1) * lineHeight - sourceEl.clientHeight / 2);
 }
 
-// Mermaid drops frontmatter, directives, comments and leading blank lines before
-// parsing, so its line numbers count only what is left. Repeats those removals
-// (preprocessDiagram in Mermaid) to turn a parser line into a Source line.
-function sourceLineOf(parserLine, source) {
-  let text = source;
-  const lineNums = text.split("\n").map((_, i) => i + 1); // Source line of each line left in text
-  const drop = (re, keep = 0) => { // keep: characters at the start of a match that stay
-    for (const m of [...text.matchAll(re)].reverse()) {
-      const from = m.index + keep;
-      const before = text.slice(0, from);
-      const row = before.split("\n").length - 1;
-      const removed = m[0].slice(keep).split("\n").length - 1;
-      lineNums.splice(before === "" || before.endsWith("\n") ? row : row + 1, removed);
-      text = before + text.slice(m.index + m[0].length);
-    }
-  };
-  drop(/^\s+/g);
-  drop(/^---[^\S\n]*\n(?:[\s\S]*?\n)??---[^\S\n]*(?:\n|$)/g); // frontmatter
-  drop(/%%\{[\s\S]*?\}%%/g); // directives
-  drop(/^\s*%%(?!\{)[^\n]+\n?/gm); // comment lines, with the blank lines above them
-  drop(/^\s+/g);
-  if (/^(?:flowchart|graph)\b/.test(text)) drop(/\}\s*(?=\n)/g, 1); // blank lines after a closing brace
-  // An unfinished last line is reported as the line after the end; clamp.
-  const last = text.trimEnd().split("\n").length;
-  return lineNums[Math.max(1, Math.min(parserLine, last)) - 1];
-}
-
 // Error banner: a plain summary (a polite live region), a Go to line button,
 // and Mermaid's raw parser text folded under Details.
 const errorSummaryEl = errorEl.querySelector(".error-summary");
@@ -109,11 +82,11 @@ function summarizeRenderError(message, line) {
   return first.length > 120 ? first.slice(0, 117) + "…" : first;
 }
 
-function showRenderError(rawMessage, source) {
-  const lineMatch = rawMessage.match(/line\s+(\d+)/i);
-  const line = lineMatch ? String(sourceLineOf(parseInt(lineMatch[1], 10), source)) : null;
-  // Details shows the same line number as the summary.
-  const message = line ? rawMessage.replace(lineMatch[0], "line " + line) : rawMessage;
+// Mermaid opens a message with "Error at line N" when it can point at Source.
+// MermaidError.line is no substitute: an unknown diagram type also sets it.
+function showRenderError(message) {
+  const lineMatch = message.match(/^Error at line (\d+)/);
+  const line = lineMatch && lineMatch[1];
   const summary = summarizeRenderError(message, line);
   errorEl.classList.add("show"); // visible before the live text changes
   setErrorSummary(summary);
