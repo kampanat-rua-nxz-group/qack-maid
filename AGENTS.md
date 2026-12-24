@@ -10,7 +10,7 @@ qack-maid is an offline Mermaid diagram editor deployed as static files to GitHu
 - Script order in `index.html` is a contract: a file's load-time code may use only files loaded before it. Globals shared by several features belong in `js/shared.js`. New code goes in the feature file that owns it. Keep files at or under 300 lines.
 - Keep diagram data in the browser. No application network calls, external assets, telemetry, or backend persistence.
 - Treat `mermaid.min.js` as an opaque dependency; replace it wholesale when upgrading rather than editing it.
-- Keep development tooling under `tests/`, separate from the deployed app's runtime dependencies. See [ADR-0004](docs/adr/0004-dev-only-e2e-tooling.md) for the testing exception to the single-file constraint.
+- Keep development tooling under `tests/`, separate from the deployed app's runtime dependencies ([ADR-0004](docs/adr/0004-dev-only-e2e-tooling.md)).
 
 ## Before making changes
 
