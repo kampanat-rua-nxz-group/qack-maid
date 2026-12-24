@@ -112,12 +112,35 @@ function flattenLabelsForExport(svg) {
         cloneFos[i].remove();
         return;
       }
-      cloneFos[i].replaceWith(labelToSvgText(fo, div));
+      cloneFos[i].replaceWith(...labelBackgrounds(fo), labelToSvgText(fo, div));
     });
   } finally {
     host.remove();
   }
   return clone;
+}
+
+// One <rect> per label element with a background, outermost first. Mermaid
+// stacks translucent backgrounds behind arrow labels, so the layers must all be
+// drawn to add up to the color Preview shows.
+function labelBackgrounds(fo) {
+  const foRect = fo.getBoundingClientRect();
+  const scale = foRect.width / parseFloat(fo.getAttribute("width")) || 1;
+  const rects = [];
+  fo.querySelectorAll("*").forEach((el) => {
+    const color = getComputedStyle(el).backgroundColor;
+    if (color === "transparent" || color === "rgba(0, 0, 0, 0)") return;
+    const box = el.getBoundingClientRect();
+    const rect = document.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("x", (box.left - foRect.left) / scale);
+    rect.setAttribute("y", (box.top - foRect.top) / scale);
+    rect.setAttribute("width", box.width / scale);
+    rect.setAttribute("height", box.height / scale);
+    // Inline style, because Mermaid's stylesheet restyles rects inside labels.
+    rect.style.cssText = "fill:" + color + ";stroke:none;opacity:1";
+    rects.push(rect);
+  });
+  return rects;
 }
 
 function labelToSvgText(fo, div) {
