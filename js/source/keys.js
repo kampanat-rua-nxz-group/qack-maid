@@ -1,5 +1,7 @@
-// Source keyboard handling: Tab indent, auto-indent on Enter, Esc escape.
-// Load time needs: shared.js (sourceEl). Edits go through execCommand so the
+// Source keyboard handling: Tab indent, auto-indent on Enter, Esc escape; and
+// replaceSource(), the undoable whole-Source edit behind Format.
+// Load time needs: shared.js (sourceEl). Runtime calls: autosaveSource(),
+// mainEl and sourcePaneEl (editor.js). Edits go through execCommand so the
 // browser undo stack keeps them and `input` fires (autosave, view refresh).
 
 const SOURCE_INDENT = "    ";
@@ -7,6 +9,40 @@ let tabEscapes = false;
 
 function insertText(text) {
   document.execCommand("insertText", false, text);
+}
+
+// Replaces all of Source as one undoable edit, leaving focus and scroll as they
+// were. execCommand needs a focused textarea, and a hidden one (collapsed pane,
+// other phone tab) cannot take focus, so it is laid out for the length of this
+// call; nothing paints in between. A plain value write is only the last resort:
+// it leaves older undo steps that no longer match the text.
+function replaceSource(text) {
+  const previous = document.activeElement;
+  const hidden = sourceEl.getClientRects().length === 0;
+  const hosts = hidden ? [mainEl, sourcePaneEl, sourceEl.closest(".source-editor")] : [];
+  hosts.forEach((el) => { el.style.display = "flex"; });
+  const { scrollTop, scrollLeft } = sourceEl;
+  if (previous !== sourceEl) {
+    sourceEl.inputMode = "none"; // keeps the phone keyboard closed
+    sourceEl.focus({ preventScroll: true });
+  }
+
+  sourceEl.setSelectionRange(0, sourceEl.value.length);
+  if (text) insertText(text);
+  else document.execCommand("delete");
+  if (sourceEl.value !== text) {
+    sourceEl.value = text;
+    autosaveSource(); // a value write fires no input event
+  }
+
+  sourceEl.scrollTop = scrollTop;
+  sourceEl.scrollLeft = scrollLeft;
+  if (previous !== sourceEl) {
+    sourceEl.blur();
+    sourceEl.removeAttribute("inputmode");
+    if (previous) previous.focus({ preventScroll: true });
+  }
+  hosts.forEach((el) => { el.style.display = ""; });
 }
 
 // Replaces the whole lines touched by the selection and reselects them.

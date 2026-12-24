@@ -1,6 +1,7 @@
 // Source editing: debounced Render, Cmd/Ctrl+Enter and Cmd/Ctrl+S shortcuts,
 // mobile pane tabs, splitter, Format.
-// Load time needs: shared.js. Runtime calls: render(), runExport(), autosaveSource().
+// Load time needs: shared.js. Runtime calls: render(), runExport(), autosaveSource(),
+// replaceSource() (source/keys.js).
 
 let debounceTimer;
 sourceEl.addEventListener("input", () => {
@@ -135,8 +136,9 @@ function formatMermaid(code) {
 }
 
 document.getElementById("format").addEventListener("click", () => {
-  sourceEl.value = formatMermaid(sourceEl.value);
-  autosaveSource();
+  const formatted = formatMermaid(sourceEl.value);
+  if (formatted !== sourceEl.value) replaceSource(formatted);
+  clearTimeout(debounceTimer); // the edit's input event queued a Render; do it now
   render();
 });
 
