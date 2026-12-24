@@ -141,6 +141,7 @@ test.describe("C4 layout", () => {
     await page.fill("#source", 'C4Context\n  Person(a, "A")\n  Rel(a, b, "x"\n');
     await page.waitForTimeout(RENDER_SETTLE_MS);
     await expect(page.locator("#preview")).toHaveClass(/has-error/);
-    await expect(page.locator("#error-banner .error-summary")).toContainText("line 4");
+    // The unclosed Rel( on line 3, not the empty line after it.
+    await expect(page.locator("#error-banner .error-summary")).toHaveText("Syntax error on line 3");
   });
 });

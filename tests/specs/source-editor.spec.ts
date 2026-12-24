@@ -220,8 +220,6 @@ test.describe("source editor keys", () => {
 });
 
 test.describe("source editor error line", () => {
-  // Mermaid reports an unfinished last line as the line after the end, which
-  // has no gutter number, so the fixture breaks a line inside the text.
   const broken = "flowchart TD\n  A --> B\n  B ??? C\n  C --> D";
 
   test.beforeEach(async ({ page }) => {
@@ -241,7 +239,7 @@ test.describe("source editor error line", () => {
   test("unfinished last line marks the final line", async ({ page }) => {
     await page.fill("#source", "flowchart TD\n  A --> B\n  B -->");
     await page.waitForSelector("#error-banner.show.jumpable");
-    await expect(page.locator("#error-banner")).toHaveAttribute("data-line", "4");
+    await expect(page.locator("#error-banner")).toHaveAttribute("data-line", "3");
     const mark = page.locator(".source-line-no.error");
     await expect(mark).toHaveCount(1);
     await expect(mark).toHaveText("3");
