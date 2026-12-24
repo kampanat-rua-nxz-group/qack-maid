@@ -4,16 +4,18 @@
   .workspace {
     flex: 1;
     display: flex;
+    gap: 12px;
     min-height: 0;
+    padding: 0 12px;
   }
   #diagram-list {
     flex: 0 0 220px;
     width: 220px;
-    border-right: 1px solid var(--border);
     background: var(--panel);
     overflow: hidden;
   }
-  #diagram-new { margin: 4px 12px 8px; }
+  #diagram-new { margin: 4px 12px 12px; background: var(--accent-soft); color: var(--on-accent-soft); }
+  #diagram-new:hover { background: var(--accent-soft-hover); }
   #diagram-items {
     flex: 1;
     min-height: 0;
@@ -25,10 +27,14 @@
   .diagram-row {
     display: flex;
     align-items: center;
-    border-radius: 6px;
+    border-radius: 14px;
   }
-  .diagram-row[aria-current="true"] { background: var(--bg); box-shadow: inset 0 0 0 1px var(--accent); }
-  .diagram-row button { border-color: transparent; background: none; }
+  .diagram-row + .diagram-row { margin-top: 2px; }
+  .diagram-row[aria-current="true"] { background: var(--accent-soft); }
+  .diagram-row[aria-current="true"] :is(.diagram-open, .diagram-time, .diagram-row-menu) { color: var(--on-accent-soft); }
+  .diagram-row button { background: none; }
+  .diagram-row .diagram-open { border-radius: 14px; }
+  .diagram-row:not([aria-current="true"]) .diagram-open:hover { background: var(--hover); }
   .diagram-open {
     flex: 1;
     min-width: 0;
@@ -44,7 +50,8 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .diagram-time { font-size: 12px; color: var(--muted); }
+  .diagram-name { font-weight: 600; }
+  .diagram-time { font-size: 13px; color: var(--muted); }
   /* Ghost icon button, inset from the row's right edge. */
   .diagram-row-menu { flex: 0 0 auto; padding: 4px 6px; margin-right: 6px; color: var(--muted); }
   /* Collapse is desktop only; a stored collapsed flag must not empty the mobile tab. */
@@ -60,7 +67,6 @@
   .diagram-row { position: relative; }
   .diagram-row-menu { display: inline-flex; align-items: center; }
   .diagram-row-menu:hover, .diagram-row-menu[aria-expanded="true"] { color: var(--text); background: var(--hover); }
-  .diagram-row-menu:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }
   .diagram-row-actions {
     position: absolute;
     top: calc(100% - 4px);
@@ -71,7 +77,7 @@
   }
   /* Panel, item and divider styles are shared with the header menus in menu.css. */
 
-  .diagram-row-actions.confirm { gap: 0; padding: 12px; }
+  .diagram-row-actions.confirm { gap: 0; padding: 14px; }
   .confirm-title {
     margin: 0;
     overflow: hidden;
@@ -80,28 +86,22 @@
     font-size: 13px;
     font-weight: 600;
   }
-  .confirm-hint { margin: 2px 0 12px; font-size: 12px; color: var(--muted); }
+  .confirm-hint { margin: 2px 0 12px; font-size: 13px; }
   .confirm-buttons { display: flex; justify-content: flex-end; gap: 6px; }
-  /* Outline Cancel and destructive Delete, matching button.css's .btn variants
+  /* Plain Cancel and destructive Delete, matching button.css's .btn variants
      (sidebar.js builds these buttons without the .btn classes). */
   .diagram-row .confirm-buttons button {
-    height: 28px;
-    padding: 0 10px;
-    border-color: var(--border);
-    background: var(--bg);
-    font-size: 12px;
-    font-weight: 500;
-    box-shadow: var(--shadow-xs);
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 16px;
+    font-weight: 600;
   }
   .diagram-row .confirm-buttons button:hover { background: var(--hover); }
   .diagram-row .confirm-buttons button.danger {
-    border-color: var(--destructive);
-    background: var(--destructive);
-    color: #fff;
+    background: var(--fail);
+    color: var(--on-fail);
   }
-  .diagram-row .confirm-buttons button.danger:hover {
-    background: color-mix(in srgb, var(--destructive) 88%, #000);
-  }
+  .diagram-row .confirm-buttons button.danger:hover { background: var(--fail-hover); }
   .diagram-rename {
     flex: 1;
     min-width: 0;
@@ -110,7 +110,7 @@
     gap: 2px;
     margin: 2px 4px 2px 6px;
   }
-  .diagram-rename-input { flex: 1; min-width: 0; font: inherit; }
+  .diagram-rename-input { flex: 1; min-width: 0; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
   .diagram-rename button { flex: 0 0 auto; padding: 4px 6px; color: var(--muted); }
   .diagram-rename button:hover, .diagram-rename button:focus-visible { color: var(--text); background: var(--bg); }
   .diagram-row .diagram-rename .diagram-rename-save { color: var(--accent); }
@@ -121,7 +121,6 @@
     #diagram-list.active-pane {
       flex: 1 1 auto;
       width: auto;
-      border-right: none;
     }
     .workspace:has(> #diagram-list.active-pane) > main { display: none; }
     #diagram-collapse { display: none; }

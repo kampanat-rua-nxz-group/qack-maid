@@ -38,10 +38,12 @@
     right: 16px;
     z-index: 10000;
     align-items: center;
-    gap: 8px;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 24px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s ease;
+    transition: opacity var(--fade-slow);
   }
   .preview-wrap.presenting .presentation-toolbar {
     display: flex;
@@ -50,18 +52,21 @@
     opacity: 1;
     pointer-events: auto;
   }
+  /* Plain on glass. */
+  .presentation-toolbar .btn { background: none; }
+  .presentation-toolbar .btn:hover { background: var(--hover); }
   /* Active tool (issue #7): visibly marked via aria-pressed. */
-  .presentation-tool[aria-pressed="true"] {
-    background: var(--primary);
-    color: var(--primary-fg);
-    border-color: var(--primary);
+  .presentation-toolbar .presentation-tool[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
   }
   .presentation-toolbar input[type="color"] {
     width: 24px;
     height: 24px;
+    margin: 0 4px;
     padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
     background: none;
     cursor: pointer;
   }

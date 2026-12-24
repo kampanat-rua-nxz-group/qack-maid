@@ -1,0 +1,99 @@
+/* Liquid Glass look. Loads last and only restyles; remove its <link> to go back.
+   Floating bars are glass and bend what is behind them. Panes that hold text are
+   frosted. The Preview stays solid, because exported PNGs match its background. */
+
+:root {
+  --blob-1: #bfe6d5;
+  --blob-2: #c3d2ff;
+  --blob-3: #ffdcc2;
+  --dot: rgba(14, 26, 23, 0.2);
+  --bar: 46%;
+  --frost: 66%;
+  --rim-dark: rgba(8, 24, 20, 0.3);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --blob-1: #12463a;
+    --blob-2: #1d2f78;
+    --blob-3: #4a2414;
+    --dot: rgba(237, 245, 242, 0.17);
+    --bar: 60%;
+    --frost: 72%;
+    --rim-dark: rgba(0, 0, 0, 0.85);
+  }
+}
+
+/* The page is one drawing canvas: soft light, plus the dots that the glass bends. */
+html { background: var(--ground); }
+body {
+  background:
+    radial-gradient(circle, var(--dot) 1px, transparent 1.4px) 0 0 / 20px 20px,
+    radial-gradient(60vmax 46vmax at 4% -6%, var(--blob-1), transparent 72%),
+    radial-gradient(58vmax 50vmax at 98% 4%, var(--blob-2), transparent 70%),
+    radial-gradient(60vmax 44vmax at 42% 108%, var(--blob-3), transparent 72%),
+    var(--ground);
+}
+
+/* The material sits on ::before. A menu inside a bar can then blur the page itself:
+   backdrop-filter on the bar would hide the page from its children. */
+header, #diagram-list { isolation: isolate; }
+header::before, #diagram-list::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--glass) var(--bar), transparent);
+  -webkit-backdrop-filter: blur(3px) saturate(1.6);
+  backdrop-filter: blur(3px) saturate(1.6) var(--k-lens,);
+}
+header, .pane, .k-glass { box-shadow: inset 0 1px 1px var(--glass-rim), inset 0 -1px 1px color-mix(in srgb, var(--glass-rim) 60%, transparent), 0 0 0 0.5px var(--rim-dark), 0 2px 6px rgba(6, 14, 12, 0.08), 0 14px 34px -10px rgba(6, 14, 12, 0.3); }
+.menu-list, .diagram-row-actions { --k-lens: initial; }
+
+header {
+  position: relative;
+  z-index: 10;
+  margin: 12px 12px 12px;
+  padding: 8px 8px 8px 20px;
+  border-radius: 26px;
+}
+header .btn:not(.btn-primary) { background: none; }
+header .btn:not(.btn-primary):hover, header .menu.open .btn:not(.btn-primary) { background: var(--hover); }
+header .btn[aria-disabled="true"]:hover { background: none; }
+
+/* Tinted glass: the one coloured control. */
+.btn-primary, #diagram-new {
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(255, 255, 255, 0.16), 0 6px 16px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+.workspace { padding: 0 12px; }
+.pane { border-radius: 24px; }
+#diagram-list { background: none; overflow: visible; }
+#diagram-list::before { --bar: 42%; }
+#diagram-items { border-radius: 0 0 24px 24px; }
+.diagram-row[aria-current="true"] { background: color-mix(in srgb, var(--accent-soft) 88%, transparent); box-shadow: inset 0 1px 1px var(--glass-rim); }
+
+.pane[data-pane="source"] { background: color-mix(in srgb, var(--surface) var(--frost), transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.source-editor { background: none; }
+
+.zoom-controls.k-glass, .presentation-toolbar.k-glass {
+  --_blur: 3px;
+  --_fill: 58%;
+}
+
+.mobile-tabs::before { background: color-mix(in srgb, var(--surface-3) 62%, transparent); box-shadow: inset 0 1px 2px rgba(6, 14, 12, 0.14), inset 0 -1px 0 var(--glass-rim); }
+.tab-drop { box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 4px 12px -4px color-mix(in srgb, var(--accent) 70%, transparent); }
+footer { color: var(--text); }
+
+@media (max-width: 720px) {
+  /* The bar's own edges cost width, so the logo row is tightened to stay on one line. */
+  header { gap: 8px 4px; margin: 8px; padding: 8px; }
+  header h1 { padding-left: 8px; font-size: 17px; }
+  header .btn { padding: 0 11px; }
+  header .picker .btn:not(.btn-primary) { background: var(--hover); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body { background: var(--ground); }
+  header::before, #diagram-list::before { background: var(--glass); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pane[data-pane="source"] { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
