@@ -59,7 +59,8 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 // Splits a laid-out HTML label into the lines the browser shows, both explicit
 // <br> breaks and automatic wrapping. SVG <text> never wraps, so each line has
 // to be placed by hand. A line is { mid, runs }: mid is its vertical center in
-// client pixels, runs are { text, bold, italic }.
+// client pixels, fontSize is that of its first character, and runs are
+// { text, bold, italic, fontSize, color }.
 function measureLabelLines(label) {
   const lines = [];
   const range = document.createRange();
@@ -68,6 +69,9 @@ function measureLabelLines(label) {
     const node = walker.currentNode;
     const bold = !!node.parentElement.closest("b, strong");
     const italic = !!node.parentElement.closest("i, em");
+    const cs = getComputedStyle(node.parentElement);
+    const color = cs.color;
+    const fontSize = parseFloat(cs.fontSize) || 16;
     let run = null;
     let offset = 0;
     for (const char of node.data) { // by code point, so emoji stay whole
@@ -77,12 +81,12 @@ function measureLabelLines(label) {
       let line = lines[lines.length - 1];
       const mid = rect && rect.top + rect.height / 2;
       if (rect && (!line || mid - line.mid > rect.height / 2)) {
-        line = { mid, runs: [] };
+        line = { mid, fontSize, runs: [] };
         lines.push(line);
         run = null;
       }
       if (!line) continue; // whitespace before the first visible character
-      if (!run) line.runs.push(run = { text: "", bold, italic });
+      if (!run) line.runs.push(run = { text: "", bold, italic, fontSize, color });
       run.text += char;
     }
   }
@@ -157,16 +161,18 @@ function labelToSvgText(fo, div) {
   // rendering fine, but break font resolution when this SVG is rasterized via an
   // <img>/canvas pipeline, silently falling back to a default cursive-ish font.
   textEl.setAttribute("font-family", cs.fontFamily.replace(/"/g, ""));
-  textEl.setAttribute("font-size", fontSize);
-  textEl.setAttribute("fill", cs.color);
-  measureLabelLines(div).forEach(({ mid, runs }) => {
+  measureLabelLines(div).forEach(({ mid, fontSize: lineFontSize, runs }) => {
     const lineTspan = document.createElementNS(SVG_NS, "tspan");
     lineTspan.setAttribute("x", x);
-    // The baseline sits a little below the line's center.
-    lineTspan.setAttribute("y", (mid - foRect.top) / scale + lineHeight * 0.2);
+    // The baseline sits a little below the line's center, less so in smaller text.
+    lineTspan.setAttribute("y", (mid - foRect.top) / scale + lineHeight * 0.2 * (lineFontSize / fontSize));
     lineTspan.setAttribute("text-anchor", textAnchor);
-    runs.forEach(({ text, bold, italic }) => {
+    runs.forEach(({ text, bold, italic, fontSize, color }) => {
       const runTspan = document.createElementNS(SVG_NS, "tspan");
+      // Mermaid's classDef rules are !important and also set the box's stroke on
+      // the label group. HTML text ignores stroke, but SVG text inherits it and
+      // gets painted over in the box color, so pin what Preview shows.
+      runTspan.style.cssText = "fill:" + color + " !important;stroke:none !important;font-size:" + fontSize + "px !important";
       if (bold) runTspan.setAttribute("font-weight", "bold");
       if (italic) runTspan.setAttribute("font-style", "italic");
       runTspan.textContent = text;
