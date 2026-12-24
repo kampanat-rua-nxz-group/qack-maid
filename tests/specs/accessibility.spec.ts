@@ -54,7 +54,7 @@ test.describe("render error banner", () => {
 
     const details = page.locator("#error-banner details");
     await expect(details).not.toHaveAttribute("open", "");
-    await expect(details).toContainText("Parse error on line 3");
+    await expect(details).toContainText("Error at line 3,");
 
     await page.getByRole("button", { name: "Go to line 3" }).click();
     const selected = await page.locator("#source").evaluate(

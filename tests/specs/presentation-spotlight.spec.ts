@@ -7,10 +7,11 @@ import { test, expect, type Page, type Locator } from "@playwright/test";
 // acceptance criteria 4, 5, 10, plus the Esc two-step behavior and
 // pinned-beats-hover. Builds on issue #1/#2's enter/exit/teardown hooks.
 //
-// Verified selectors against the rendered flowchart SVG (Mermaid 11.16.1):
-// - node group:  svg .nodes > g.node   (id contains "-flowchart-<Letter>-")
-// - edge path:   svg .edgePaths > path (id contains "-L_<From>_<To>_")
-// - diagram type: svg[aria-roledescription="flowchart-v2"]
+// Verified selectors against the rendered flowchart SVG (Mermaid 13.0.0):
+// - node group:  svg .nodes > g.node[data-id="<Letter>"]
+// - edge line:   svg .edgePaths > g.edge[data-id="L_<From>_<To>_<n>"] > path,
+//   with its arrowheads as sibling .marker elements
+// - diagram type: svg[aria-roledescription="flowchart"]
 
 async function forceFullscreenFallback(page: Page) {
   await page.addInitScript(() => {
@@ -24,11 +25,11 @@ async function enterPresentation(page: Page) {
 }
 
 function nodeLocator(page: Page, letter: string): Locator {
-  return page.locator(`#preview g.node[id*="-flowchart-${letter}-"]`);
+  return page.locator(`#preview g.node[data-id="${letter}"]`);
 }
 
 function edgeLocator(page: Page, from: string, to: string): Locator {
-  return page.locator(`#preview .edgePaths > path[id*="-L_${from}_${to}_"]`);
+  return page.locator(`#preview .edgePaths > g[data-id^="L_${from}_${to}_"] > path:not(.marker, .presentation-hit-area)`);
 }
 
 test.describe("presentation mode — flowchart spotlight (AC 4, 5)", () => {
@@ -50,8 +51,9 @@ test.describe("presentation mode — flowchart spotlight (AC 4, 5)", () => {
     await expect(nodeA).toHaveClass(/presentation-focus/);
     await expect(nodeB).toHaveClass(/presentation-dim/);
     await expect(nodeB).not.toHaveClass(/presentation-focus/);
-    // incident edge dims too — strictly one element lit
+    // incident edge dims too, arrowhead included — strictly one element lit
     await expect(edgeAB).toHaveClass(/presentation-dim/);
+    await expect(edgeAB.locator("xpath=..").locator(".marker")).toHaveClass(/presentation-dim/);
   });
 
   test("hovering an edge dims everything else including its own endpoints", async ({ page }) => {
@@ -67,6 +69,7 @@ test.describe("presentation mode — flowchart spotlight (AC 4, 5)", () => {
 
     await expect(edgeAB).toHaveClass(/presentation-focus/);
     await expect(edgeAB).not.toHaveClass(/presentation-dim/);
+    await expect(edgeAB.locator("xpath=..").locator(".marker")).not.toHaveClass(/presentation-dim/);
     await expect(nodeA).toHaveClass(/presentation-dim/);
     await expect(nodeB).toHaveClass(/presentation-dim/);
   });

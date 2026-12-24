@@ -26,11 +26,11 @@ async function enterPresentation(page: Page) {
 }
 
 function nodeLocator(page: Page, letter: string): Locator {
-  return page.locator(`#preview g.node[id*="-flowchart-${letter}-"]`);
+  return page.locator(`#preview g.node[data-id="${letter}"]`);
 }
 
 function edgeLocator(page: Page, from: string, to: string): Locator {
-  return page.locator(`#preview .edgePaths > path[id*="-L_${from}_${to}_"]`);
+  return page.locator(`#preview .edgePaths > g[data-id^="L_${from}_${to}_"] > path:not(.marker, .presentation-hit-area)`);
 }
 
 test.describe("presentation mode — arrow-key stepping (AC 6)", () => {
@@ -82,7 +82,7 @@ test.describe("presentation mode — arrow-key stepping (AC 6)", () => {
     for (let i = 0; i < 8; i++) {
       await page.keyboard.press("ArrowRight");
     }
-    const litEdgeCount = await page.locator("#preview .edgePaths > path.presentation-focus").count();
+    const litEdgeCount = await page.locator("#preview .edgePaths path.presentation-focus").count();
     expect(litEdgeCount).toBe(0);
   });
 

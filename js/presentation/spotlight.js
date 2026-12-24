@@ -13,34 +13,36 @@
 // buildNodeGroups() wraps a flat `nodeSelector` into single-element groups so
 // the rest of the pipeline (dim/focus/pin/step) only deals with groups.
 //
-// Verified against the built-in flowchart example's rendered SVG
-// (Mermaid 11.16.1, `aria-roledescription="flowchart-v2"`):
-//   - nodes: `.nodes > g.node`      (one <g> per box, e.g. id="…-flowchart-A-0")
-//   - edges: `.edgePaths > path`    (one <path> per line, e.g. id="…-L_A_B_0")
+// Verified against rendered SVG (Mermaid 13.0.0). Lines carry no marker-end;
+// arrowheads are sibling elements, so an edge acts as one with its heads.
 //
-// Verified against the built-in sequence example's rendered SVG (Mermaid
-// 11.16.1, `aria-roledescription="sequence"`, participants A/B, 2 messages):
-//   - participant copies: `rect.actor.actor-top[name]` / `rect.actor.actor-bottom[name]`,
-//     each living in its own wrapping <g> (the bottom copy's <g> has no
-//     id/class; the top copy's <g> has id="root-N" and data-id). The two
-//     copies for one participant are correlated only by sharing the same
-//     `name` attribute value — grouped by that below.
+// Flowchart (`aria-roledescription="flowchart"`):
+//   - nodes: `.nodes > g.node`      (one <g> per box, e.g. data-id="A")
+//   - edges: `.edgePaths > g.edge`  (one <g> per edge, e.g. data-id="L_A_B_0",
+//     holding the line's <path> and any `.marker` arrowheads)
+//
+// Sequence (`aria-roledescription="sequence"`):
+//   - participant copies: `g.actor-top[data-id]` / `g.actor-bottom[data-id]`,
+//     each holding its `rect.actor` + label. The two copies for one participant
+//     share the same `data-id` — grouped by that below.
 //   - message arrows: `line.messageLine0` (solid) / `line.messageLine1`
-//     (dashed) — the class marks arrow style, not message index. Arrowhead
-//     markers and message-text labels are not part of the highlightable unit
-//     (matches flowchart edges, which don't include labels either).
+//     (dashed) — the class marks arrow style, not message index — inside a
+//     `g.message` with its `.arrowhead`s. Message-text labels are not part of
+//     the highlightable unit (matches flowchart edges, which don't include
+//     labels either).
+const EDGE_HEAD_SELECTOR = ".marker, .arrowhead";
 const PRESENTATION_HIGHLIGHT_MAP = {
-  "flowchart-v2": {
+  "flowchart": {
     nodeSelector: ".nodes > g.node",
-    edgeSelector: ".edgePaths > path",
+    edgeSelector: ".edgePaths > g.edge > path:not(.marker)",
   },
   "sequence": {
     nodeGroups(svg) {
-      const rects = Array.from(svg.querySelectorAll("rect.actor.actor-top, rect.actor.actor-bottom"));
-      const byName = new Map(); // name attribute -> { x, elements: [<g> per copy] }
+      const rects = Array.from(svg.querySelectorAll(".actor-top > rect.actor, .actor-bottom > rect.actor"));
+      const byName = new Map(); // participant data-id -> { x, elements: [<g> per copy] }
       rects.forEach((rect) => {
-        const name = rect.getAttribute("name") || "";
-        const container = rect.parentElement || rect; // <g> wrapping this copy's rect + label
+        const container = rect.parentElement; // <g> wrapping this copy's rect + label
+        const name = container.getAttribute("data-id") || "";
         const entry = byName.get(name) || { x: parseFloat(rect.getAttribute("x")) || 0, elements: [] };
         entry.elements.push(container);
         byName.set(name, entry);
@@ -55,9 +57,7 @@ const PRESENTATION_HIGHLIGHT_MAP = {
     boxGroups(svg) {
       // Mermaid puts each frame and its branch labels in a separate group,
       // even for nested alt blocks. Messages remain independent targets.
-      return Array.from(svg.querySelectorAll('g[data-et="control-structure"]'))
-        .filter((group) => group.querySelector(".labelText")?.textContent.trim() === "alt")
-        .map((group) => [group]);
+      return Array.from(svg.querySelectorAll("g.fragment-alt")).map((group) => [group]);
     },
   },
 };
@@ -70,12 +70,12 @@ function buildNodeGroups(svg, map) {
 let highlightSvg = null;
 let highlightNodeGroups = []; // array of groups; each group is an array of one-or-more elements acting as one logical node
 let highlightBoxGroups = []; // selectable frames, excluded from participant stepping
-let highlightEdges = []; // the real (thin) edge elements — never the hit-area clones
-let highlightHitAreaByEdge = new WeakMap(); // real edge element -> its hit-area clone
-let highlightEdgeByHitArea = new WeakMap(); // hit-area clone -> its real edge element
+let highlightEdges = []; // array of groups: the real (thin) line first, then its arrowheads — never the hit-area clones
+let highlightHitAreas = []; // one wide invisible clone per line
+let highlightEdgeByHitArea = new WeakMap(); // hit-area clone -> its edge group
 let highlightOriginalClass = new WeakMap(); // element -> its exact pre-presentation class attribute (may be null if it had none)
-let pinnedHighlight = null; // the currently pinned node group (array) or edge element
-let hoveredHighlight = null; // the currently hovered node group (array) or edge element
+let pinnedHighlight = null; // the currently pinned node, box or edge group (array)
+let hoveredHighlight = null; // the currently hovered node, box or edge group (array)
 
 function resolveHighlightTarget(eventTarget) {
   if (!eventTarget || typeof eventTarget.closest !== "function") return null;
@@ -88,11 +88,11 @@ function resolveHighlightTarget(eventTarget) {
 }
 
 function allHighlightables() {
-  return highlightNodeGroups.flat().concat(highlightBoxGroups.flat(), highlightEdges);
+  return highlightNodeGroups.flat().concat(highlightBoxGroups.flat(), highlightEdges.flat());
 }
 
 function applySpotlight(target) {
-  const targetElements = new Set(Array.isArray(target) ? target : [target]);
+  const targetElements = new Set(target);
   allHighlightables().forEach((el) => {
     if (targetElements.has(el)) {
       el.classList.remove("presentation-dim");
@@ -187,8 +187,9 @@ function setupHighlight() {
   highlightSvg = svg;
   highlightNodeGroups = buildNodeGroups(svg, map);
   highlightBoxGroups = map.boxGroups ? map.boxGroups(svg) : [];
-  highlightEdges = Array.from(svg.querySelectorAll(map.edgeSelector));
-  highlightHitAreaByEdge = new WeakMap();
+  highlightEdges = Array.from(svg.querySelectorAll(map.edgeSelector))
+    .map((line) => [line, ...line.parentElement.querySelectorAll(EDGE_HEAD_SELECTOR)]);
+  highlightHitAreas = [];
   highlightEdgeByHitArea = new WeakMap();
   highlightOriginalClass = new WeakMap();
   // Store the exact original class attribute (possibly null — a sequence
@@ -198,18 +199,13 @@ function setupHighlight() {
     highlightOriginalClass.set(el, el.getAttribute("class"));
   });
   highlightEdges.forEach((edge) => {
-    // Shallow clone (paths have no children); drop the original's id/markers
-    // and — critically — its Mermaid classes, whose id-scoped stylesheet
-    // rules (e.g. `#graph-2 .edge-thickness-normal{stroke-width:1px}`) would
-    // otherwise outrank the plain `.presentation-hit-area` class selector.
-    const hitArea = edge.cloneNode(false);
-    hitArea.removeAttribute("id");
-    hitArea.removeAttribute("marker-end");
-    hitArea.removeAttribute("marker-start");
+    // Shallow clone (lines have no children) without the original's own style.
+    const [line] = edge;
+    const hitArea = line.cloneNode(false);
     hitArea.removeAttribute("style");
     hitArea.setAttribute("class", "presentation-hit-area");
-    edge.insertAdjacentElement("afterend", hitArea);
-    highlightHitAreaByEdge.set(edge, hitArea);
+    line.insertAdjacentElement("afterend", hitArea);
+    highlightHitAreas.push(hitArea);
     highlightEdgeByHitArea.set(hitArea, edge);
   });
   previewEl.addEventListener("pointerover", onHighlightPointerOver);
@@ -235,15 +231,12 @@ function teardownHighlight() {
     if (original === null) el.removeAttribute("class");
     else el.setAttribute("class", original);
   });
-  highlightEdges.forEach((edge) => {
-    const hitArea = highlightHitAreaByEdge.get(edge);
-    if (hitArea && hitArea.parentNode) hitArea.parentNode.removeChild(hitArea);
-  });
+  highlightHitAreas.forEach((hitArea) => hitArea.remove());
   highlightSvg = null;
   highlightNodeGroups = [];
   highlightBoxGroups = [];
   highlightEdges = [];
-  highlightHitAreaByEdge = new WeakMap();
+  highlightHitAreas = [];
   highlightEdgeByHitArea = new WeakMap();
   highlightOriginalClass = new WeakMap();
   pinnedHighlight = null;

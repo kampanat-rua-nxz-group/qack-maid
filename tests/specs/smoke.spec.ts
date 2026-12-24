@@ -18,9 +18,12 @@ async function runExportAction(page: Page, action: string) {
 }
 
 // Mermaid names each render "graph-N", so strip ids before comparing styles.
-async function previewStyleText(page: Page) {
-  const text = await page.locator("#preview svg style").first().textContent();
-  return (text ?? "").replace(/graph-\d+/g, "");
+// Mermaid sets the theme's colors as custom properties on the root <svg>.
+async function previewThemeText(page: Page) {
+  const style = await page.locator("#preview svg").getAttribute("style");
+  const text = (style ?? "").split(";").filter((rule) => rule.trim().startsWith("--")).join(";");
+  expect(text).toContain("--mermaid-mainBkg");
+  return text;
 }
 
 test.describe("smoke", () => {
@@ -44,9 +47,9 @@ test.describe("smoke", () => {
   });
 
   test("diagram theme re-renders Preview and persists", async ({ page }) => {
-    const before = await previewStyleText(page);
+    const before = await previewThemeText(page);
     await pickOption(page, "theme", "dark");
-    await expect.poll(() => previewStyleText(page)).not.toBe(before);
+    await expect.poll(() => previewThemeText(page)).not.toBe(before);
     await page.reload();
     await expectPicked(page, "theme", "dark");
   });
@@ -124,7 +127,7 @@ for (const [label, url] of [
       if (msg.type() === "error") errors.push(msg.text());
     });
     await page.goto(url);
-    await expect(page.locator('#preview svg[aria-roledescription="flowchart-v2"]')).toBeVisible();
+    await expect(page.locator('#preview svg[aria-roledescription="flowchart"]')).toBeVisible();
     expect(errors).toEqual([]);
   });
 }
