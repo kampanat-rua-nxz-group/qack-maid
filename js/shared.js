@@ -87,3 +87,12 @@ function wireMenu(menuEl, onPick) {
     }
   });
 }
+
+// Let a closed popup play its .leaving animation inside parent, then remove it.
+// It is inert, so nobody can click, focus or hear it on the way out.
+function leaveBehind(el, parent) {
+  el.inert = true;
+  el.classList.add("leaving");
+  parent.append(el);
+  Promise.allSettled(el.getAnimations().map((a) => a.finished)).then(() => el.remove());
+}

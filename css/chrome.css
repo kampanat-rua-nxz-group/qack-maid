@@ -35,8 +35,8 @@
       color: var(--on-accent);
       background: var(--accent);
     }
-    /* The drop (js/tab-drop.js) replaces the active tab's own fill. Its front edge
-       runs on a faster spring than its back edge, so it stretches. */
+    /* The drop (js/tab-drop.js) replaces the active tab's own fill. The script moves
+       its two edges, so left and right must not have a transition. */
     .tab-drop {
       position: absolute;
       top: 4px;
@@ -47,10 +47,8 @@
       background: var(--accent);
       transition: scale var(--spring-fast), background-color var(--fade-base);
     }
-    .mobile-tabs.live .tab-drop[data-dir="right"] { transition: right var(--spring-fast), left var(--spring-base), scale var(--spring-fast), background-color var(--fade-base); }
-    .mobile-tabs.live .tab-drop[data-dir="left"] { transition: left var(--spring-fast), right var(--spring-base), scale var(--spring-fast), background-color var(--fade-base); }
-    .mobile-tabs.has-drop button { position: relative; z-index: 1; transition: color var(--fade-fast); }
-    .mobile-tabs.has-drop button.active { background: none; touch-action: pan-y; }
+    .mobile-tabs.has-drop button { position: relative; z-index: 1; touch-action: pan-y; transition: color var(--fade-fast); }
+    .mobile-tabs.has-drop button.active { background: none; }
     /* Lifted, the drop is clear and sits over the labels, so they go back to ink. */
     .mobile-tabs.lifted button.active { color: var(--text); }
     .mobile-tabs.lifted .tab-drop {
