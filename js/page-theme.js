@@ -19,17 +19,20 @@ function pageIsDark() {
   return pageTheme === "auto" ? systemDark.matches : pageTheme === "dark";
 }
 
+function pageThemeIsStale() {
+  return document.documentElement.dataset.theme !== (pageIsDark() ? "dark" : "light");
+}
+
 function applyPageTheme() {
-  const next = pageIsDark() ? "dark" : "light";
-  if (document.documentElement.dataset.theme === next) return;
-  document.documentElement.dataset.theme = next;
+  if (!pageThemeIsStale()) return;
+  document.documentElement.dataset.theme = pageIsDark() ? "dark" : "light";
   document.dispatchEvent(new Event("pagetheme"));
 }
 
-function setPageTheme(value) {
+// Saves the pick; theme.js then applies it with the reveal.
+function savePageTheme(value) {
   pageTheme = value;
   localStorage.setItem(PAGE_THEME_KEY, value);
-  applyPageTheme();
 }
 
 applyPageTheme();

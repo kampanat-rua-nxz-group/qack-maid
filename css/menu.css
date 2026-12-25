@@ -124,3 +124,9 @@
   #page-theme-menu[data-picked="auto"] svg[data-for="auto"],
   #page-theme-menu[data-picked="light"] svg[data-for="light"],
   #page-theme-menu[data-picked="dark"] svg[data-for="dark"] { display: block; }
+
+  /* A picked page theme opens as a circle from its trigger (revealPageTheme in
+     theme.js). */
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  }

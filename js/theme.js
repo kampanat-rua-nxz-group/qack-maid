@@ -135,15 +135,51 @@ function syncPageThemeMenu() {
   });
 }
 
+let pageThemeRender = Promise.resolve(); // the diagram's latest re-render for a page theme
+
+function showPageTheme() {
+  applyPageTheme();
+  syncPageThemeMenu();
+}
+
+// The new theme opens as a circle from the trigger. The page holds still until the
+// diagram has its new colors, but not for long: a slow one catches up afterwards.
+// Reduced motion keeps the browser's plain cross-fade (menu.css).
+async function revealPageTheme() {
+  if (!document.startViewTransition || !pageThemeIsStale()) return showPageTheme();
+  const box = pageThemeMenuEl.querySelector(".menu-trigger").getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const transition = document.startViewTransition(() => {
+    showPageTheme();
+    return Promise.race([pageThemeRender, new Promise((done) => setTimeout(done, 500))]);
+  });
+  // Clicks cannot reach the page during a view transition, so a press ends it.
+  const skip = () => transition.skipTransition();
+  document.addEventListener("pointerdown", skip, true);
+  transition.finished.finally(() => document.removeEventListener("pointerdown", skip, true));
+  try {
+    await transition.ready;
+  } catch {
+    return; // skipped by a newer pick or a hidden tab; the theme still changes
+  }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.documentElement.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+    { duration: 620, easing: "cubic-bezier(0.4, 0, 0.1, 1)", pseudoElement: "::view-transition-new(root)" },
+  );
+}
+
 syncPageThemeMenu();
 wireMenu(pageThemeMenuEl, (item) => {
-  setPageTheme(item.dataset.value);
-  syncPageThemeMenu();
+  savePageTheme(item.dataset.value);
+  revealPageTheme();
 });
 
 // Only the Auto diagram theme depends on the page.
 document.addEventListener("pagetheme", () => {
   if (themeSettings.mode !== "auto") return;
   applyMermaidTheme();
-  render();
+  pageThemeRender = render();
 });
