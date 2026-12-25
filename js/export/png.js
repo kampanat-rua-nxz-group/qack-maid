@@ -20,6 +20,9 @@ function buildExportPngBlob() {
   // pixel dimensions so the detached SVG resolves to its real size.
   flatSvg.setAttribute("width", pxWidth);
   flatSvg.setAttribute("height", pxHeight);
+  // Outside the page the copy loses the page's font smoothing, and its text comes
+  // out heavier than in Preview on macOS.
+  flatSvg.style.setProperty("-webkit-font-smoothing", getComputedStyle(svg).getPropertyValue("-webkit-font-smoothing"));
   const svgData = new XMLSerializer().serializeToString(flatSvg);
   const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(svgBlob);
