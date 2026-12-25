@@ -53,8 +53,11 @@ function renderDiagramList() {
 
 function closeRowUi() {
   if (!rowUi) return;
+  const { row, actions } = rowUi;
   rowUi = null;
   renderDiagramList();
+  const rebuilt = diagramItemsEl.querySelector('.diagram-row[data-id="' + row.dataset.id + '"]');
+  if (actions && rebuilt) leaveBehind(actions, rebuilt);
 }
 
 function actionButton(action, label, className) {
@@ -80,6 +83,7 @@ function showRowMenu(row) {
   if (wasOpen) return;
   const fresh = diagramItemsEl.querySelector('.diagram-row[data-id="' + row.dataset.id + '"]');
   if (!fresh) return;
+  fresh.querySelector(".leaving")?.remove();
   const actions = document.createElement("div");
   actions.className = "diagram-row-actions k-glass k-glass--text";
   actions.setAttribute("role", "menu");
@@ -153,7 +157,7 @@ function startRename() {
   const { row } = rowUi;
   const id = row.dataset.id;
   const openEl = row.querySelector(".diagram-open");
-  row.querySelector(".diagram-row-actions").remove();
+  rowUi.actions.remove();
   const form = document.createElement("form");
   form.className = "diagram-rename";
   const input = document.createElement("input");

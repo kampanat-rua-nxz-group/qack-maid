@@ -35,13 +35,27 @@
     min-width: 208px;
     transform-origin: 100% 0;
   }
-  .menu.open .menu-list { display: flex; animation: menu-in var(--spring-fast); }
-  .diagram-row-actions { transform-origin: 100% 0; animation: menu-in var(--spring-fast); }
-  @keyframes menu-in {
-    from { opacity: 0; transform: scale(0.85); }
+  /* The panel comes out of its trigger and goes back the same way, and turns round
+     from where it is when the menu is toggled halfway. Browsers without
+     @starting-style just show and hide it. */
+  .menu-list, .diagram-row-actions {
+    transition: transform var(--spring-fast), opacity var(--fade-base), filter var(--fade-base), display var(--fade-base) allow-discrete;
+  }
+  .menu-list { pointer-events: none; }
+  .menu:not(.open) .menu-list { opacity: 0; transform: scale(0.85); filter: blur(6px); }
+  .menu.open .menu-list { display: flex; pointer-events: auto; }
+  .diagram-row-actions { transform-origin: 100% 0; }
+  @starting-style {
+    .menu.open .menu-list, .diagram-row-actions { opacity: 0; transform: scale(0.85); filter: blur(6px); }
+  }
+  /* A closed row menu goes out as a leftover on the rebuilt row (leaveBehind in shared.js). */
+  .diagram-row-actions.leaving { pointer-events: none; transition: none; animation: menu-out var(--fade-base) forwards; }
+  @keyframes menu-out {
+    to { opacity: 0; transform: scale(0.85); filter: blur(6px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .menu.open .menu-list, .diagram-row-actions { animation: none; }
+    .menu-list, .diagram-row-actions { transition: none; }
+    .diagram-row-actions.leaving { animation: none; }
   }
 
   /* Items. Radius = panel radius minus its padding. */
