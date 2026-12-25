@@ -8,6 +8,9 @@ const DEFAULT_CUSTOM_COLORS = {
   secondary: "#e0554f",
 };
 
+// Mermaid 13 recolored "dark" and kept the earlier look under this name.
+const DARK_THEME = "classic-dark";
+
 function loadThemeSettings() {
   try {
     const raw = localStorage.getItem(THEME_KEY);
@@ -38,10 +41,10 @@ function applyMermaidTheme() {
   } else if (mode === "auto") {
     mermaid.initialize({
       startOnLoad: false,
-      theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default",
+      theme: matchMedia("(prefers-color-scheme: dark)").matches ? DARK_THEME : "default",
     });
   } else {
-    mermaid.initialize({ startOnLoad: false, theme: mode });
+    mermaid.initialize({ startOnLoad: false, theme: mode === "dark" ? DARK_THEME : mode });
   }
 }
 

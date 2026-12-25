@@ -50,6 +50,7 @@ test.describe("smoke", () => {
     const before = await previewThemeText(page);
     await pickOption(page, "theme", "dark");
     await expect.poll(() => previewThemeText(page)).not.toBe(before);
+    expect(await previewThemeText(page)).toContain("--mermaid-mainBkg,#1f2020"); // the pre-13 dark look
     await page.reload();
     await expectPicked(page, "theme", "dark");
   });

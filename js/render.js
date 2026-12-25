@@ -5,6 +5,31 @@
 
 let renderSeq = 0;
 
+// Thai has no spaces between words and Mermaid wraps labels only where it finds
+// a break, so mark word boundaries with zero-width spaces. Links stay as written.
+const thaiWords = window.Intl && Intl.Segmenter ? new Intl.Segmenter("th", { granularity: "word" }) : null;
+
+function addThaiBreaks(code) {
+  if (!thaiWords) return code;
+  return code.replace(/^[ \t]*(?:click|links?)\b.*$|\S*:\/\/\S*|[\u0E00-\u0E7F]+/gm, (match) => {
+    if (!/^[\u0E00-\u0E7F]+$/.test(match)) return match;
+    const words = Array.from(thaiWords.segment(match), (s) => s.segment);
+    return words.join("\u200B").replace(/\u200B(?=[ๆฯ])/g, ""); // these never start a line
+  });
+}
+
+// Renders with Thai breaks. If that fails, renders the code as written, so an
+// error quotes the user's own text and columns.
+async function renderWithThaiBreaks(id, code) {
+  const broken = addThaiBreaks(code);
+  if (broken !== code) {
+    try {
+      return (await mermaid.render(id, broken)).svg;
+    } catch {}
+  }
+  return (await mermaid.render(id, code)).svg;
+}
+
 // C4 Source renders through its flowchart translation. If that fails, Mermaid's
 // own C4 renderer runs on the Source, so errors keep their Source line numbers.
 // Mermaid gets Source untrimmed: its line numbers count from the text it is given.
@@ -12,12 +37,12 @@ async function renderSvg(id, source) {
   const flow = c4ToFlowchart(source.trim());
   if (flow) {
     try {
-      return (await mermaid.render(id, flow)).svg;
+      return await renderWithThaiBreaks(id, flow);
     } catch {
       document.querySelectorAll('[id^="d' + id + '"]').forEach(n => n.remove());
     }
   }
-  return (await mermaid.render(id, source)).svg;
+  return renderWithThaiBreaks(id, source);
 }
 
 async function render() {

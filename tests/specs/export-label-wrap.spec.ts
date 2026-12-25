@@ -57,7 +57,8 @@ for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 
     expect(labels[0].lines.length).toBeGreaterThan(2);
     expect(labels[2].lines.join(" ")).toBe("DEL cache keys (old + new)");
     expect(labels[3].bold).toBe("bold words that wrap");
-    expect(labels[4].lines.join("")).toBe("ข้อความภาษาไทยยาวมากที่ต้องตัดบรรทัดเองโดยอัตโนมัติ");
+    expect(labels[4].lines.length).toBeGreaterThan(1); // Thai wraps without spaces
+    expect(labels[4].lines.join("").replace(/\u200B/g, "")).toBe("ข้อความภาษาไทยยาวมากที่ต้องตัดบรรทัดเองโดยอัตโนมัติ");
     expect(labels[5].lines).toEqual(["first", "third"]); // the blank line keeps its space
     expect(labels[5].ys[1] - labels[5].ys[0]).toBeCloseTo(32, 0);
 
