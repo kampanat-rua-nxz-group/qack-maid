@@ -1,6 +1,6 @@
 // Page theme: Auto (follows the system), Light or Dark. Loaded in <head>, before the
 // stylesheets, so the page never flashes in the other theme.
-// theme.js wires the menu and re-renders on "pagetheme".
+// theme.js wires the switch and re-renders on "pagetheme".
 
 const PAGE_THEME_KEY = "qack-maid:page-theme";
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
@@ -29,10 +29,12 @@ function applyPageTheme() {
   document.dispatchEvent(new Event("pagetheme"));
 }
 
-// Saves the pick; theme.js then applies it with the reveal.
-function savePageTheme(value) {
-  pageTheme = value;
-  localStorage.setItem(PAGE_THEME_KEY, value);
+// Saves the flip; theme.js then applies it with the reveal. Flipping back to the
+// system's own look returns to Auto.
+function flipPageTheme() {
+  const dark = !pageIsDark();
+  pageTheme = dark === systemDark.matches ? "auto" : dark ? "dark" : "light";
+  localStorage.setItem(PAGE_THEME_KEY, pageTheme);
 }
 
 applyPageTheme();

@@ -12,7 +12,7 @@ Domain glossary for qack-maid. Use these terms as defined here; don't drift to s
 - **Format** — the naive reindent-by-brace-depth transform applied to Source (`formatMermaid`). Not a Mermaid parser; don't call it "parsing" or "validation" — it doesn't check syntax.
 - **Export** — turning the current Preview into a shareable artifact, a PNG rasterized via canvas at 2x onto the Preview background. Export always acts on Preview, never on Source directly — if Preview is stale or missing (error state), Export has nothing to act on.
 - **Download** / **Copy** — the two ways an Export is delivered: written to a file the browser saves, or placed on the system clipboard. Both are offered from the Export menu. They differ only in delivery — the PNG bytes are identical either way, attribution stamp included.
-- **Page theme** — the colors of the app itself: Auto (follows the system), Light or Dark, kept in `localStorage`. Separate from the diagram theme and the Preview background, which follow it only while they are on Auto.
+- **Page theme** — the colors of the app itself: Auto (follows the system), Light or Dark, kept in `localStorage`. The header switch flips light and dark; flipping back to the system's own look returns to Auto. Separate from the diagram theme and the Preview background, which follow it only while they are on Auto.
 - **Autosave** — the continuous write of the open Diagram's Source to `localStorage`, done by the `input` handler on every keystroke regardless of validity. Not a save the user triggers, and `render()` never writes. "Save" alone is ambiguous here — prefer "Autosave" when meaning this mechanism.
 
 ## Presentation language

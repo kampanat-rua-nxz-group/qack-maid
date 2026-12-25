@@ -82,29 +82,34 @@
     #source-collapse { display: none; }
 
     /* Two-row header: logo and actions on top; below, two equal pickers and the
-       page theme button. Present (mouse only) still fits the top row at 390px. */
+       page theme switch. Present (mouse only) still fits the top row at 390px. */
     header { gap: 8px; padding: 8px 12px; }
     header h1 { margin: 0; }
     header .btn { padding: 0 12px; }
     header .spacer { order: 1; }
     #format, #export-menu, #present { order: 2; }
-    #theme-menu, #preview-bg-menu, #page-theme-menu { order: 3; }
-    #theme-menu, #preview-bg-menu { flex: 1 1 calc(50% - 30px); min-width: 0; }
+    #theme-menu, #preview-bg-menu, #page-theme-switch { order: 3; }
+    #theme-menu, #preview-bg-menu { flex: 1 1 calc(50% - 48px); min-width: 0; }
     #color-row { order: 4; flex-basis: 100%; flex-wrap: wrap; }
     .picker .menu-trigger { width: 100%; }
     .picker-value { overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
     .picker .caret { margin-left: auto; }
-    #preview-bg-menu .menu-list, #page-theme-menu .menu-list { left: auto; right: 0; }
+    #preview-bg-menu .menu-list { left: auto; right: 0; }
   }
 
-  /* The smallest phones: the value matters more than the caret. */
+  /* The smallest phones: the value matters more than the caret, and the page theme
+     switch shows only the side in use. */
   @media (max-width: 360px) {
     .picker .caret { display: none; }
+    .theme-switch { width: var(--h); justify-content: center; }
+    [data-theme] .theme-switch .thumb { translate: none; }
+    [data-theme="light"] .theme-switch svg:nth-of-type(2),
+    [data-theme="dark"] .theme-switch svg:nth-of-type(1) { display: none; }
   }
 
   /* Touch screens: 44px minimum targets (WCAG 2.5.5 / platform guidelines). */
   @media (pointer: coarse) {
-    .btn, .btn-sm { --h: 44px; }
+    .btn, .btn-sm, .theme-switch { --h: 44px; }
     .mobile-tabs button { min-height: 44px; }
     .zoom-controls button { min-width: 44px; height: 44px; border-radius: 22px; }
     .zoom-controls { border-radius: 28px; }

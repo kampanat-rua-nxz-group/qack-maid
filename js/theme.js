@@ -1,5 +1,5 @@
 // Diagram theme (mermaid.initialize, custom colors), Preview background, and the
-// page theme menu. Load time needs: page-theme.js, shared.js, mermaid.min.js. Runtime calls: render().
+// page theme switch. Load time needs: page-theme.js, shared.js, mermaid.min.js. Runtime calls: render().
 
 const DEFAULT_CUSTOM_COLORS = {
   primary: "#2f6fed",
@@ -124,45 +124,39 @@ wireMenu(previewBgMenuEl, (item) => {
   applyPreviewBg();
 });
 
-const pageThemeMenuEl = document.getElementById("page-theme-menu");
+const pageThemeSwitchEl = document.getElementById("page-theme-switch");
 
-function syncPageThemeMenu() {
-  pageThemeMenuEl.dataset.picked = pageTheme; // picks the trigger's icon
-  pageThemeMenuEl.querySelectorAll("[role=menuitemradio]").forEach((item) => {
-    const picked = item.dataset.value === pageTheme;
-    item.setAttribute("aria-checked", String(picked));
-    if (picked) pageThemeMenuEl.querySelector(".menu-trigger").setAttribute("aria-label", `Page theme: ${item.textContent}`);
-  });
+function syncPageThemeSwitch() {
+  pageThemeSwitchEl.setAttribute("aria-checked", String(pageIsDark()));
 }
 
 let pageThemeRender = Promise.resolve(); // the diagram's latest re-render for a page theme
 
-function showPageTheme() {
-  applyPageTheme();
-  syncPageThemeMenu();
-}
-
-// The new theme opens as a circle from the trigger. The page holds still until the
+// The new theme opens as a circle from the switch. The page holds still until the
 // diagram has its new colors, but not for long: a slow one catches up afterwards.
-// Reduced motion keeps the browser's plain cross-fade (menu.css).
+// Reduced motion keeps the browser's plain cross-fade (button.css).
 async function revealPageTheme() {
-  if (!document.startViewTransition || !pageThemeIsStale()) return showPageTheme();
-  const box = pageThemeMenuEl.querySelector(".menu-trigger").getBoundingClientRect();
+  if (!document.startViewTransition || !pageThemeIsStale()) return applyPageTheme();
+  const box = pageThemeSwitchEl.getBoundingClientRect();
   const x = box.left + box.width / 2;
   const y = box.top + box.height / 2;
   const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const transition = document.startViewTransition(() => {
-    showPageTheme();
+    applyPageTheme();
     return Promise.race([pageThemeRender, new Promise((done) => setTimeout(done, 500))]);
   });
-  // Clicks cannot reach the page during a view transition, so a press ends it.
-  const skip = () => transition.skipTransition();
+  // Clicks cannot reach the page during a view transition, so a press ends it. A
+  // press on the switch also flips it back, or a quick second click would be lost.
+  const skip = (e) => {
+    transition.skipTransition();
+    if (e.clientX >= box.left && e.clientX <= box.right && e.clientY >= box.top && e.clientY <= box.bottom) switchPageTheme();
+  };
   document.addEventListener("pointerdown", skip, true);
   transition.finished.finally(() => document.removeEventListener("pointerdown", skip, true));
   try {
     await transition.ready;
   } catch {
-    return; // skipped by a newer pick or a hidden tab; the theme still changes
+    return; // skipped by a press or a hidden tab; the theme still changes
   }
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   document.documentElement.animate(
@@ -171,14 +165,17 @@ async function revealPageTheme() {
   );
 }
 
-syncPageThemeMenu();
-wireMenu(pageThemeMenuEl, (item) => {
-  savePageTheme(item.dataset.value);
+function switchPageTheme() {
+  flipPageTheme();
   revealPageTheme();
-});
+}
+
+syncPageThemeSwitch();
+pageThemeSwitchEl.addEventListener("click", switchPageTheme);
 
 // Only the Auto diagram theme depends on the page.
 document.addEventListener("pagetheme", () => {
+  syncPageThemeSwitch();
   if (themeSettings.mode !== "auto") return;
   applyMermaidTheme();
   pageThemeRender = render();

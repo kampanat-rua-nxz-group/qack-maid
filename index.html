@@ -59,15 +59,7 @@
   </div>
   <button id="present" type="button" class="btn" aria-describedby="present-reason">Present</button>
   <span id="present-reason" hidden></span>
-  <div class="menu" id="page-theme-menu">
-    <button type="button" class="btn btn-icon menu-trigger" id="page-theme-trigger" aria-haspopup="menu" aria-expanded="false" aria-label="Page theme: Auto" title="Page theme"><svg data-for="auto" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><svg data-for="light" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1M8 13.5v1M1.5 8h1M13.5 8h1M3.4 3.4l.7.7M11.9 11.9l.7.7M12.6 3.4l-.7.7M4.1 11.9l-.7.7"/></svg><svg data-for="dark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 9.6A5.6 5.6 0 0 1 6.4 3a5.6 5.6 0 1 0 6.6 6.6z"/></svg></button>
-    <div class="menu-list k-glass k-glass--text" role="menu" aria-label="Page theme">
-      <div class="menu-group">Page theme</div>
-      <button type="button" role="menuitemradio" aria-checked="true" data-value="auto">Auto</button>
-      <button type="button" role="menuitemradio" aria-checked="false" data-value="light">Light</button>
-      <button type="button" role="menuitemradio" aria-checked="false" data-value="dark">Dark</button>
-    </div>
-  </div>
+  <button type="button" class="theme-switch" id="page-theme-switch" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode"><span class="thumb"></span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.8"/><path d="M8 1.5v1M8 13.5v1M1.5 8h1M13.5 8h1M3.4 3.4l.7.7M11.9 11.9l.7.7M12.6 3.4l-.7.7M4.1 11.9l-.7.7"/></svg><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 9.6A5.6 5.6 0 0 1 6.4 3a5.6 5.6 0 1 0 6.6 6.6z"/></svg></button>
 </header>
 <div class="mobile-tabs" role="tablist" aria-label="Panes">
   <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="diagram-list" tabindex="-1" data-pane="diagrams">Diagrams</button>
