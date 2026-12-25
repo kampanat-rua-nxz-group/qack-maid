@@ -84,10 +84,10 @@ test.describe("theme pickers", () => {
     await expect(menu.getByRole("menuitemradio", { name: "Auto" })).toHaveAttribute("aria-checked", "false");
   });
 
-  test("Custom colors reveals the color row", async ({ page }) => {
+  test("Custom reveals the color row", async ({ page }) => {
     await expect(page.locator("#color-row")).toBeHidden();
     await page.click("#theme-trigger");
-    await page.getByRole("menuitemradio", { name: "Custom colors" }).click();
+    await page.getByRole("menuitemradio", { name: "Custom" }).click();
     await expect(page.locator("#color-row")).toBeVisible();
   });
 

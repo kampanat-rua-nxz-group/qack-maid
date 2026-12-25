@@ -2,8 +2,9 @@
    Source editor, Preview, zoom controls. Loads right after kaew.css (tokens, glass).
    app.css, presentation.css, chrome.css keep the original cascade order. */
 
-  /* Names used by the feature stylesheets, mapped to Kaew (css/kaew.css). */
-  :root {
+  /* Names used by the feature stylesheets, mapped to Kaew (css/kaew.css). Mapped
+     again for each theme, because var() is resolved where the name is set. */
+  :root, [data-theme] {
     --bg: var(--surface);
     --panel: var(--surface-2);
     --border: var(--line);
@@ -13,6 +14,7 @@
     --error-text: var(--fail);
     --destructive: var(--fail);
     --ring: var(--focus);
+    --hover-strong: color-mix(in srgb, var(--ink) 18%, transparent);
     /* Exported PNGs are filled with this, so it stays apart from the page surface. */
     --preview-bg: #ffffff;
     /* Source syntax colors (css/source-editor.css). */
@@ -26,17 +28,16 @@
     --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.4 5.8 10 11 4.2' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --preview-bg: #16161a;
-      --tok-diagram: #c4a1ff;
-      --tok-keyword: #ffa56b;
-      --tok-arrow: #5eead4;
-      --tok-label: #8fb4ff;
-      --tok-string: #86d99a;
-    }
+  [data-theme="dark"] {
+    --preview-bg: #16161a;
+    --tok-diagram: #c4a1ff;
+    --tok-keyword: #ffa56b;
+    --tok-arrow: #5eead4;
+    --tok-label: #8fb4ff;
+    --tok-string: #86d99a;
   }
   * { box-sizing: border-box; }
+  [data-theme] { color: var(--text); }
   html, body {
     margin: 0;
     height: 100%;
@@ -174,8 +175,6 @@
     overflow: hidden;
     background: var(--preview-bg);
   }
-  .preview-wrap[data-preview="light"] { background: #ffffff; }
-  .preview-wrap[data-preview="dark"] { background: #16161a; }
   /* One finger pans the diagram (js/zoom-pan.js); without this the browser takes the
      drag over after a few pixels. Two fingers still zoom the page. */
   .preview-wrap { cursor: grab; touch-action: pinch-zoom; }

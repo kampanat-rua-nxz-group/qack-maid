@@ -117,3 +117,10 @@
     visibility: hidden;
   }
   .menu-list [aria-checked="true"]::before { visibility: visible; }
+
+  /* Page theme: an icon trigger that shows the picked option. */
+  #page-theme-menu .menu-list { min-width: 160px; }
+  #page-theme-menu .menu-trigger svg { display: none; }
+  #page-theme-menu[data-picked="auto"] svg[data-for="auto"],
+  #page-theme-menu[data-picked="light"] svg[data-for="light"],
+  #page-theme-menu[data-picked="dark"] svg[data-for="dark"] { display: block; }

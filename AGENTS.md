@@ -6,7 +6,7 @@ Shared instructions for agents working on qack-maid. `CLAUDE.md` imports this fi
 
 qack-maid is an offline Mermaid diagram editor deployed as static files to GitHub Pages.
 
-- `index.html` holds markup only. Styles live in `css/`, and logic lives in classic scripts under `js/`, one file per feature, loaded by `<script src>` tags after the local `mermaid.min.js` (see [ADR-0005](docs/adr/0005-split-static-files-no-build.md)). The app must work without a build step or application server, including when opened via `file://`, so never use `type="module"`.
+- `index.html` holds markup only. Styles live in `css/`, and logic lives in classic scripts under `js/`, one file per feature, loaded by `<script src>` tags after the local `mermaid.min.js` (except `js/page-theme.js`, which loads in `<head>`) (see [ADR-0005](docs/adr/0005-split-static-files-no-build.md)). The app must work without a build step or application server, including when opened via `file://`, so never use `type="module"`.
 - Script order in `index.html` is a contract: a file's load-time code may use only files loaded before it. Globals shared by several features belong in `js/shared.js`. New code goes in the feature file that owns it. Keep files at or under 300 lines.
 - Keep diagram data in the browser. No application network calls, external assets, telemetry, or backend persistence.
 - Treat `mermaid.min.js` as an opaque dependency; replace it wholesale when upgrading rather than editing it.
@@ -45,7 +45,8 @@ These commands also run from `tests/`; select the spec appropriate to the change
 - Autosave preserves Source verbatim, including invalid input. Rendering is separate, so Preview may be stale or absent while Source changes.
 - Keep persistence browser-local through `localStorage`.
 - `formatMermaid()` is a simple indentation transform, not a parser or validator.
-- Diagram theme and Preview background are independent settings.
+- Page theme, diagram theme and Preview background are independent settings. The last two follow the page theme only on Auto.
+- `js/page-theme.js` loads in `<head>`, before the stylesheets, so the page never flashes. Colors come from `data-theme` on `<html>` or on the Preview pane; do not add `prefers-color-scheme` to the CSS.
 
 ### Exports and clipboard
 

@@ -5,8 +5,10 @@
 @font-face { font-family: "Anuphan"; src: url("../fonts/anuphan-thai-wght-normal.woff2") format("woff2"); font-weight: 100 700; font-display: swap; unicode-range: U+02D7, U+0303, U+0331, U+0E01-0E5B, U+200C-200D, U+25CC; }
 @font-face { font-family: "Anuphan"; src: url("../fonts/anuphan-latin-wght-normal.woff2") format("woff2"); font-weight: 100 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
-:root {
-  color-scheme: light dark;
+/* Colors come in two themes. js/page-theme.js puts data-theme on <html>; js/theme.js
+   puts it on the Preview pane when its background is picked apart from the page. */
+:root, [data-theme="light"] {
+  color-scheme: light;
   --ground: #E9F0ED;
   --surface: #FBFDFC;
   --surface-2: #F0F5F3;
@@ -30,6 +32,10 @@
   --glass-rim: rgba(255,255,255,0.95);
   --hover: rgba(14,26,23,0.09);
   --shadow-glass: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -1px 1px rgba(8,24,20,0.08), 0 0 0 0.5px rgba(8,24,20,0.24), 0 1px 3px rgba(8,24,20,0.12), 0 10px 28px rgba(8,24,20,0.16);
+  --glass-floor: 34%;
+  --glass-span: 60%;
+}
+:root {
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -38,8 +44,6 @@
   --font-sans: "Anuphan", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   /* 0 = ultraclear, 0.5 = default, 1 = fully tinted. Text on glass passes 4.5:1 from 0.5 up. */
   --glass-level: 0.5;
-  --glass-floor: 34%;
-  --glass-span: 60%;
 
   /* Critically damped springs, solved and written as CSS linear(). They never overshoot:
      bounce is kept for things the user throws (js/tab-drop.js). Move and morph with --spring-*, colour and opacity with --fade-*. */
@@ -56,34 +60,33 @@
   --fade-base: 200ms linear(0, 0.144, 0.385, 0.594, 0.745, 0.845, 0.908, 0.947, 0.969, 0.983, 0.99, 0.995, 1);
   --fade-slow: 283ms linear(0, 0.144, 0.385, 0.594, 0.746, 0.846, 0.909, 0.947, 0.969, 0.983, 0.99, 0.995, 1);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ground: #0B1210;
-    --surface: #141D1A;
-    --surface-2: #1B2623;
-    --surface-3: #283531;
-    --ink: #EDF5F2;
-    --ink-muted: #A9BBB5;
-    --line: #2E3C38;
-    --line-strong: #7C908A;
-    --accent: #AEC0FF;
-    --accent-hover: #C3D0FF;
-    --on-accent: #0B1C5C;
-    --accent-soft: #23346F;
-    --accent-soft-hover: #2C4087;
-    --on-accent-soft: #DEE6FF;
-    --fail: #FFB3AA;
-    --fail-hover: #FFC8C1;
-    --on-fail: #5A0F09;
-    --fail-soft: #4D1814;
-    --focus: #AEC0FF;
-    --glass: #16201D;
-    --glass-rim: rgba(255,255,255,0.34);
-    --hover: rgba(237,245,242,0.13);
-    --shadow-glass: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 1px rgba(0,0,0,0.3), 0 0 0 0.5px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.45);
-    --glass-floor: 46%;
-    --glass-span: 50%;
-  }
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0B1210;
+  --surface: #141D1A;
+  --surface-2: #1B2623;
+  --surface-3: #283531;
+  --ink: #EDF5F2;
+  --ink-muted: #A9BBB5;
+  --line: #2E3C38;
+  --line-strong: #7C908A;
+  --accent: #AEC0FF;
+  --accent-hover: #C3D0FF;
+  --on-accent: #0B1C5C;
+  --accent-soft: #23346F;
+  --accent-soft-hover: #2C4087;
+  --on-accent-soft: #DEE6FF;
+  --fail: #FFB3AA;
+  --fail-hover: #FFC8C1;
+  --on-fail: #5A0F09;
+  --fail-soft: #4D1814;
+  --focus: #AEC0FF;
+  --glass: #16201D;
+  --glass-rim: rgba(255,255,255,0.34);
+  --hover: rgba(237,245,242,0.13);
+  --shadow-glass: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 1px rgba(0,0,0,0.3), 0 0 0 0.5px rgba(0,0,0,0.8), 0 1px 3px rgba(0,0,0,0.4), 0 12px 32px rgba(0,0,0,0.45);
+  --glass-floor: 46%;
+  --glass-span: 50%;
 }
 
 /* ---------- Glass ---------- */

@@ -1,5 +1,5 @@
-// Diagram theme (mermaid.initialize, custom colors) and Preview background.
-// Load time needs: shared.js, mermaid.min.js. Runtime calls: render().
+// Diagram theme (mermaid.initialize, custom colors), Preview background, and the
+// page theme menu. Load time needs: page-theme.js, shared.js, mermaid.min.js. Runtime calls: render().
 
 const DEFAULT_CUSTOM_COLORS = {
   primary: "#2f6fed",
@@ -41,7 +41,7 @@ function applyMermaidTheme() {
   } else if (mode === "auto") {
     mermaid.initialize({
       startOnLoad: false,
-      theme: matchMedia("(prefers-color-scheme: dark)").matches ? DARK_THEME : "default",
+      theme: pageIsDark() ? DARK_THEME : "default",
     });
   } else {
     mermaid.initialize({ startOnLoad: false, theme: mode === "dark" ? DARK_THEME : mode });
@@ -102,11 +102,15 @@ resetColorsEl.addEventListener("click", () => {
 
 let previewBg = localStorage.getItem(PREVIEW_BG_KEY) || "auto";
 
+// The whole pane takes the picked theme, so its label and controls match the background.
 function applyPreviewBg() {
+  const pane = previewWrapEl.closest(".pane");
   if (previewBg === "auto") {
     previewWrapEl.removeAttribute("data-preview");
+    pane.removeAttribute("data-theme");
   } else {
     previewWrapEl.setAttribute("data-preview", previewBg);
+    pane.setAttribute("data-theme", previewBg);
   }
 }
 
@@ -120,3 +124,26 @@ wireMenu(previewBgMenuEl, (item) => {
   applyPreviewBg();
 });
 
+const pageThemeMenuEl = document.getElementById("page-theme-menu");
+
+function syncPageThemeMenu() {
+  pageThemeMenuEl.dataset.picked = pageTheme; // picks the trigger's icon
+  pageThemeMenuEl.querySelectorAll("[role=menuitemradio]").forEach((item) => {
+    const picked = item.dataset.value === pageTheme;
+    item.setAttribute("aria-checked", String(picked));
+    if (picked) pageThemeMenuEl.querySelector(".menu-trigger").setAttribute("aria-label", `Page theme: ${item.textContent}`);
+  });
+}
+
+syncPageThemeMenu();
+wireMenu(pageThemeMenuEl, (item) => {
+  setPageTheme(item.dataset.value);
+  syncPageThemeMenu();
+});
+
+// Only the Auto diagram theme depends on the page.
+document.addEventListener("pagetheme", () => {
+  if (themeSettings.mode !== "auto") return;
+  applyMermaidTheme();
+  render();
+});
