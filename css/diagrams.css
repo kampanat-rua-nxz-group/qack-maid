@@ -14,8 +14,10 @@
     background: var(--panel);
     overflow: hidden;
   }
-  #diagram-new { margin: 4px 12px 12px; background: var(--accent-soft); color: var(--on-accent-soft); }
-  #diagram-new:hover { background: var(--accent-soft-hover); }
+  /* New is a command and stays neutral. Only the open Diagram has the accent color.
+     Both sit 6px from the pane. Row text starts on the pane label's line (16px). */
+  #diagram-new { margin: 0 6px 8px; background: var(--hover); }
+  #diagram-new:hover { background: var(--hover-strong); }
   #diagram-items {
     flex: 1;
     min-height: 0;
@@ -27,14 +29,14 @@
   .diagram-row {
     display: flex;
     align-items: center;
-    border-radius: 14px;
+    border-radius: 18px; /* pane radius minus the 6px gap */
   }
   .diagram-row + .diagram-row { margin-top: 2px; }
   .diagram-row[aria-current="true"] { background: var(--accent-soft); }
   .diagram-row[aria-current="true"] :is(.diagram-open, .diagram-time, .diagram-row-menu) { color: var(--on-accent-soft); }
   .diagram-row button { background: none; }
-  .diagram-row .diagram-open { border-radius: 14px; }
-  .diagram-row:not([aria-current="true"]) .diagram-open:hover { background: var(--hover); }
+  .diagram-row .diagram-open { padding-left: 10px; border-radius: 18px; }
+  .diagram-row:not([aria-current="true"]):has(> .diagram-open:hover, > .diagram-row-menu:hover) { background: var(--hover); }
   .diagram-open {
     flex: 1;
     min-width: 0;

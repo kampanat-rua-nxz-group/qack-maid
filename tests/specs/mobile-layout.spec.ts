@@ -85,6 +85,11 @@ test.describe("mobile header", () => {
       expect(theme.y).toBeGreaterThan(logo.y + logo.height);
       expect(Math.abs(theme.width - bg.width)).toBeLessThanOrEqual(1);
       expect(bg.x + bg.width).toBeLessThanOrEqual(width);
+      const pageTheme = await top("#page-theme-trigger");
+      expect(sameRow(bg, pageTheme)).toBe(true);
+      expect(pageTheme.x + pageTheme.width).toBeLessThanOrEqual(width);
+      const cut = await page.locator(".picker-value").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).length);
+      expect(cut).toBe(0);
       await context.close();
     });
   }
