@@ -77,6 +77,8 @@
     width: 168px;
     max-width: calc(100% - 42px);
   }
+  /* Rows near the end of the list (placeAbove in row-ui.js). */
+  .diagram-row-actions.above { top: auto; bottom: calc(100% - 4px); transform-origin: 100% 100%; }
   /* Panel, item and divider styles are shared with the header menus in menu.css. */
 
   .diagram-row-actions.confirm { gap: 0; padding: 14px; }

@@ -1,6 +1,7 @@
 // Diagram list sidebar: rows, switching, New, collapse.
 // Load time needs: shared.js, names.js, store.js, session.js.
-// Runtime calls: showToast() from export/menu.js. main.js calls renderDiagramList() after boot.
+// Runtime calls: rowFocus() and placeAbove() from row-ui.js, showToast() from export/menu.js.
+// main.js calls renderDiagramList() after boot.
 
 const diagramListEl = document.getElementById("diagram-list");
 const diagramItemsEl = document.getElementById("diagram-items");
@@ -48,7 +49,9 @@ function renderDiagramList() {
     row.append(open, menu);
     return row;
   });
+  const refocus = rowFocus();
   diagramItemsEl.replaceChildren(...rows);
+  refocus();
 }
 
 function closeRowUi() {
@@ -100,7 +103,7 @@ function showRowMenu(row) {
   fresh.append(actions);
   fresh.querySelector(".diagram-row-menu").setAttribute("aria-expanded", "true");
   rowUi = { row: fresh, actions };
-  actions.scrollIntoView({ block: "nearest" });
+  if (!placeAbove(fresh, actions)) actions.scrollIntoView({ block: "nearest" });
   actions.querySelector("[role=menuitem]").focus();
 }
 
@@ -117,19 +120,11 @@ function showDeleteConfirm() {
   buttons.className = "confirm-buttons";
   const cancel = actionButton("cancel-delete", "Cancel");
   buttons.append(cancel, actionButton("confirm-delete", "Delete", "danger"));
-  actions.className = "diagram-row-actions confirm k-glass k-glass--text";
+  actions.classList.add("confirm");
   actions.setAttribute("role", "alertdialog");
   actions.setAttribute("aria-label", "Confirm delete");
   actions.replaceChildren(title, hint, buttons);
   cancel.focus();
-}
-
-// Escape closes the menu or confirmation and puts focus back on the row's trigger.
-function closeRowUiToTrigger() {
-  const id = rowUi.row.dataset.id;
-  closeRowUi();
-  const trigger = diagramItemsEl.querySelector('.diagram-row[data-id="' + id + '"] .diagram-row-menu');
-  if (trigger) trigger.focus();
 }
 
 function moveMenuFocus(step) {
@@ -233,6 +228,14 @@ function setSidebarCollapsed(collapsed) {
   diagramCollapseEl.title = collapsed ? "Expand" : "Collapse";
 }
 
+// On mobile the list replaces the editor; show the opened Diagram. The tabs are
+// hidden on desktop, so there this changes nothing and focus stays put.
+function showSourceTab() {
+  const tab = document.querySelector('.tab-btn[data-pane="source"]');
+  tab.click();
+  tab.focus();
+}
+
 diagramItemsEl.addEventListener("click", (e) => {
   const menu = e.target.closest(".diagram-row-menu");
   if (menu) return showRowMenu(menu.closest(".diagram-row"));
@@ -248,15 +251,14 @@ diagramItemsEl.addEventListener("click", (e) => {
   if (!open) return;
   rowUi = null;
   openDiagramById(open.closest(".diagram-row").dataset.id);
-  // On mobile the list replaces the editor; show the opened Diagram. No visible effect on desktop.
-  document.querySelector('.tab-btn[data-pane="source"]').click();
+  showSourceTab();
 });
 
 diagramItemsEl.addEventListener("keydown", (e) => {
   if (!rowUi || rowUi.input) return;
   if (e.key === "Escape") {
     e.preventDefault();
-    closeRowUiToTrigger();
+    closeRowUi();
   } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
     e.preventDefault();
     moveMenuFocus(e.key === "ArrowDown" ? 1 : -1);
@@ -274,7 +276,9 @@ diagramNewEl.addEventListener("click", () => {
     showToast(STORAGE_FULL_TEXT);
     return;
   }
-  openDiagramById(created.id);
+  if (!openDiagramById(created.id)) return;
+  showSourceTab();
+  sourceEl.focus(); // an empty Diagram has one next step: type
 });
 
 diagramCollapseEl.addEventListener("click", () => {
