@@ -175,6 +175,28 @@ test.describe("changing size", () => {
     }
   });
 
+  for (const v of [{ width: 669, height: 867 }, { width: 951, height: 585 }, { width: 1280, height: 800 }]) {
+    for (const sourceCollapsed of [true, false]) {
+      test(`zooming keeps the Preview pane inside the window at ${name(v)}, Source ${sourceCollapsed ? "collapsed" : "open"}`, async ({ page }) => {
+        await open(page, v);
+        await page.fill("#source", wide);
+        await expect(page.locator("#preview svg")).toContainText("Sixth step");
+        if (sourceCollapsed) await page.click("#source-collapse");
+        await page.waitForTimeout(200);
+        const pane = await box(page, "#pane-preview");
+        const svg = await box(page, "#preview svg");
+        for (let i = 0; i < 4; i++) {
+          await page.locator("#zoom-in").evaluate((el: HTMLElement) => el.click());
+          await page.waitForTimeout(100);
+        }
+        await expect(page.locator("#zoom-level")).toHaveText("160%");
+        expect(await box(page, "#pane-preview")).toEqual(pane);
+        expect((await box(page, "#preview svg")).width / svg.width).toBeCloseTo(1.6, 1);
+        await expect(page.locator("#zoom-reset")).toBeInViewport({ ratio: 1 });
+      });
+    }
+  }
+
   test("a small diagram is not blown up by a refit", async ({ page }) => {
     await open(page, { width: 1280, height: 800 });
     await page.fill("#source", "flowchart LR\n  tiny");

@@ -98,6 +98,7 @@
     flex: 1;
     display: flex;
     min-height: 0;
+    min-width: 0; /* or a zoomed diagram widens the panes past the window */
   }
   .pane {
     flex: 1;
