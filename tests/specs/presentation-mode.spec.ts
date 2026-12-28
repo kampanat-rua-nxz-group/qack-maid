@@ -178,7 +178,7 @@ test.describe("presentation mode", () => {
     await page.waitForTimeout(200);
     const before = (await page.locator("#preview svg").boundingBox())!;
 
-    // Stay above the app's own 720px mobile-layout breakpoint (unrelated to
+    // Stay above the app's own single-pane breakpoint (600px wide, 480px high) (unrelated to
     // presentation mode) so the preview pane doesn't get hidden by that
     // separate responsive rule.
     await page.setViewportSize({ width: 900, height: 650 });
@@ -210,10 +210,10 @@ test.describe("presentation mode", () => {
 });
 
 test.describe("preview sizing when the preview pane starts hidden", () => {
-  // Below 720px the app shows one pane at a time and loads on the Source tab,
+  // Below 600px the app shows one pane at a time and loads on the Source tab,
   // so the first render happens while the Preview pane is display:none.
   test("diagram has a real size after switching to the Preview tab", async ({ page }) => {
-    await page.setViewportSize({ width: 600, height: 800 });
+    await page.setViewportSize({ width: 599, height: 800 });
     await page.goto("/index.html");
     await page.waitForTimeout(400);
     await page.click('.tab-btn[data-pane="preview"]');
@@ -223,7 +223,7 @@ test.describe("preview sizing when the preview pane starts hidden", () => {
   });
 
   test("diagram has a real size after widening past the single-pane breakpoint", async ({ page }) => {
-    await page.setViewportSize({ width: 600, height: 800 });
+    await page.setViewportSize({ width: 599, height: 800 });
     await page.goto("/index.html");
     await page.waitForTimeout(400);
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -236,7 +236,7 @@ test.describe("preview sizing when the preview pane starts hidden", () => {
 test.describe("presenting from the single-pane layout", () => {
   test("F on the Source tab shows the fitted diagram, and exit returns to Source", async ({ page }) => {
     await forceFullscreenFallback(page);
-    await page.setViewportSize({ width: 600, height: 800 });
+    await page.setViewportSize({ width: 599, height: 800 });
     await page.goto("/index.html");
     await page.waitForTimeout(400);
     await expect(page.locator('.tab-btn[data-pane="source"]')).toHaveClass(/active/);

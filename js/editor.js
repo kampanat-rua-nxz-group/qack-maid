@@ -62,8 +62,10 @@ function applySplit(pct) {
 const savedSplit = parseFloat(localStorage.getItem(SPLIT_KEY));
 applySplit(Number.isFinite(savedSplit) ? savedSplit : 50);
 
-splitterEl.addEventListener("mousedown", (e) => {
+splitterEl.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
   e.preventDefault();
+  splitterEl.setPointerCapture(e.pointerId);
   splitterEl.classList.add("dragging");
   document.body.style.userSelect = "none";
   const onMove = (moveEvent) => {
@@ -75,13 +77,15 @@ splitterEl.addEventListener("mousedown", (e) => {
   const onUp = () => {
     splitterEl.classList.remove("dragging");
     document.body.style.userSelect = "";
-    document.removeEventListener("mousemove", onMove);
-    document.removeEventListener("mouseup", onUp);
+    splitterEl.removeEventListener("pointermove", onMove);
+    splitterEl.removeEventListener("pointerup", onUp);
+    splitterEl.removeEventListener("pointercancel", onUp);
     const pct = parseFloat(mainEl.style.getPropertyValue("--split"));
     if (Number.isFinite(pct)) localStorage.setItem(SPLIT_KEY, pct);
   };
-  document.addEventListener("mousemove", onMove);
-  document.addEventListener("mouseup", onUp);
+  splitterEl.addEventListener("pointermove", onMove);
+  splitterEl.addEventListener("pointerup", onUp);
+  splitterEl.addEventListener("pointercancel", onUp);
 });
 
 splitterEl.addEventListener("dblclick", () => {
@@ -89,7 +93,7 @@ splitterEl.addEventListener("dblclick", () => {
   localStorage.setItem(SPLIT_KEY, 50);
 });
 
-// Source collapse (desktop only; CSS ignores the class at mobile widths).
+// Source collapse (two-pane layout only; CSS ignores the class in compact).
 const sourceCollapseEl = document.getElementById("source-collapse");
 
 function setSourceCollapsed(collapsed) {

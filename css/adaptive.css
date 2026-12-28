@@ -1,0 +1,53 @@
+/* Foldables and short screens. Loads last, so it wins over the look in liquid.css.
+   Compact (one pane behind tabs) is under 600px wide or 480px high; that switch
+   lives in app.css, chrome.css, diagrams.css and liquid.css. */
+
+/* Two panes, but no room for a third: the Diagram list is a strip that opens
+   over Source (js/diagrams/collapse.js uses the same query). */
+@media (min-width: 600px) and (max-width: 859.98px) and (min-height: 480px) {
+  #diagram-list:not(.collapsed) { z-index: 5; margin-right: -180px; }
+  #diagram-list:not(.collapsed)::before { --bar: 94%; }
+  /* A split saved on a wide screen must not push the zoom controls out. */
+  #pane-source:not(.collapsed) { max-width: calc(100% - 252px); }
+}
+
+/* Short screens, such as a phone held sideways or a flip phone's outer screen.
+   The page is taller by the footer, so the pane gets that space and the footer
+   is one scroll away. */
+@media (max-height: 479.98px) {
+  body { height: auto; min-height: calc(100% + 34px); }
+  .workspace { flex: 1 0 190px; }
+  header { margin: 6px 8px; padding: 4px 8px; }
+  .mobile-tabs { padding: 2px 16px 8px; }
+  .mobile-tabs::before { inset: 0 14px 6px; }
+  .tab-drop { top: 2px; bottom: 8px; }
+  .menu-list { max-height: calc(100dvh - 72px); overflow-y: auto; }
+}
+/* Wide enough for the whole header on one row. */
+@media (min-width: 560px) and (max-height: 479.98px) {
+  header { flex-wrap: nowrap; }
+  header .spacer, #theme-menu, #preview-bg-menu, #format, #export-menu, #present, #page-theme-switch { order: 0; }
+  #preview-bg-menu .menu-list { left: 0; right: auto; }
+  #theme-menu, #preview-bg-menu { flex: 0 1 auto; }
+  header:has(#color-row.show) { flex-wrap: wrap; } /* the colors get their own row */
+}
+@media (max-width: 559.98px) and (max-height: 479.98px) {
+  .picker .menu-list { max-height: calc(100dvh - 118px); }
+}
+
+/* One-row header on the narrower of these screens: no carets, and the page theme
+   switch shows only the side in use, as on the smallest phones (chrome.css). */
+@media (min-width: 560px) and (max-width: 719.98px) {
+  header h1 { white-space: nowrap; margin-right: 4px; }
+  .picker .caret { display: none; }
+  .theme-switch { width: var(--h); justify-content: center; }
+  [data-theme] .theme-switch .thumb { translate: none; }
+  [data-theme="light"] .theme-switch svg:nth-of-type(2),
+  [data-theme="dark"] .theme-switch svg:nth-of-type(1) { display: none; }
+}
+
+/* A finger needs more than the 12px gap to grab the splitter. */
+@media (pointer: coarse) {
+  #splitter { z-index: 4; }
+  #splitter::before { content: ""; position: absolute; inset: 0 -10px; }
+}

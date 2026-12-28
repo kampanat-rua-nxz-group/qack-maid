@@ -221,13 +221,6 @@ function runRowAction(action, id) {
   }
 }
 
-function setSidebarCollapsed(collapsed) {
-  diagramListEl.classList.toggle("collapsed", collapsed);
-  diagramCollapseEl.setAttribute("aria-expanded", String(!collapsed));
-  diagramCollapseEl.textContent = collapsed ? "»" : "«";
-  diagramCollapseEl.title = collapsed ? "Expand" : "Collapse";
-}
-
 // On mobile the list replaces the editor; show the opened Diagram. The tabs are
 // hidden on desktop, so there this changes nothing and focus stays put.
 function showSourceTab() {
@@ -252,6 +245,7 @@ diagramItemsEl.addEventListener("click", (e) => {
   rowUi = null;
   openDiagramById(open.closest(".diagram-row").dataset.id);
   showSourceTab();
+  closeListOverlay();
 });
 
 diagramItemsEl.addEventListener("keydown", (e) => {
@@ -278,22 +272,11 @@ diagramNewEl.addEventListener("click", () => {
   }
   if (!openDiagramById(created.id)) return;
   showSourceTab();
+  closeListOverlay();
   sourceEl.focus(); // an empty Diagram has one next step: type
-});
-
-diagramCollapseEl.addEventListener("click", () => {
-  const collapsed = !diagramListEl.classList.contains("collapsed");
-  setSidebarCollapsed(collapsed);
-  try {
-    if (collapsed) localStorage.setItem(SIDEBAR_KEY, "1");
-    else localStorage.removeItem(SIDEBAR_KEY);
-  } catch (err) {
-    // preference only; the sidebar still toggles for this session
-  }
 });
 
 document.addEventListener("diagrams:changed", renderDiagramList);
 window.addEventListener("storage", (e) => {
   if (e.key === LIBRARY_KEY || e.key === null) handleExternalLibraryChange();
 });
-setSidebarCollapsed(localStorage.getItem(SIDEBAR_KEY) === "1");

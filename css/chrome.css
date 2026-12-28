@@ -1,11 +1,11 @@
-/* Touch/mobile overrides (single-pane tabs), custom color row, footer and
+/* Compact overrides (single-pane tabs, under 600px wide or 480px high), custom color row, footer and
    logo badge. Loads last so the mobile overrides win over app.css. */
 
   @media (hover: none) {
     #present { display: none; }
   }
   .mobile-tabs { display: none; }
-  @media (max-width: 720px) {
+  @media (max-width: 599.98px), (max-height: 479.98px) {
     .mobile-tabs {
       display: flex;
       position: relative;
@@ -94,7 +94,7 @@
     .picker .menu-trigger { width: 100%; }
     .picker-value { overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
     .picker .caret { margin-left: auto; }
-    #preview-bg-menu .menu-list { left: auto; right: 0; }
+    #preview-bg-menu .menu-list, #export-menu .menu-list { left: auto; right: 0; }
   }
 
   /* The smallest phones: the value matters more than the caret, and the page theme

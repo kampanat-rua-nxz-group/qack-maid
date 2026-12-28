@@ -1,13 +1,13 @@
 import { test, expect } from "@playwright/test";
 
-// Below the 720px breakpoint the app shows one pane at a time, so the visible
+// Below 600px the app shows one pane at a time, so the visible
 // pane should fill the space between the tabs and the footer.
 
 test.describe("mobile single-pane layout", () => {
   for (const viewport of [
     { width: 320, height: 568 },
     { width: 390, height: 844 },
-    { width: 720, height: 900 },
+    { width: 599, height: 900 },
   ]) {
     test(`Source editor fills the pane at ${viewport.width}x${viewport.height}`, async ({ page }) => {
       await page.setViewportSize(viewport);

@@ -16,6 +16,7 @@ function applyZoom() {
       if (rect.width && rect.height) {
         svg.dataset.baseWidth = rect.width;
         svg.dataset.baseHeight = rect.height;
+        svg.dataset.baseMaxWidth ??= svg.style.maxWidth; // Mermaid's own cap, for a refit
         svg.style.maxWidth = "none";
       }
     }
@@ -29,8 +30,20 @@ function applyZoom() {
 }
 // Measure a diagram that rendered while the preview pane was hidden as soon as
 // the pane gets a real size (tab switch, or widening past the breakpoint).
+// A pane that changes width (fold, rotation, splitter) refits the diagram, or 100%
+// would keep the old width and crop it. Presentation mode does its own fitting.
+let fittedWidth = 0;
 new ResizeObserver(() => {
   const svg = previewEl.querySelector("svg");
+  const width = previewWrapEl.clientWidth;
+  if (!presenting && width && width !== fittedWidth) {
+    fittedWidth = width;
+    if (svg?.dataset.baseWidth) {
+      delete svg.dataset.baseWidth;
+      svg.style.width = svg.style.height = "";
+      svg.style.maxWidth = svg.dataset.baseMaxWidth;
+    }
+  }
   if (svg && !svg.dataset.baseWidth) {
     applyZoom();
     fitPresentationSvg();

@@ -1,4 +1,4 @@
-/* Diagram list sidebar (desktop). Loads after chrome.css; at <=720px the aside
+/* Diagram list sidebar (desktop). Loads after chrome.css; in compact the aside
    is a .pane without active-pane, so chrome.css hides it. */
 
   .workspace {
@@ -57,7 +57,7 @@
   /* Ghost icon button, inset from the row's right edge. */
   .diagram-row-menu { flex: 0 0 auto; padding: 4px 6px; margin-right: 6px; color: var(--muted); }
   /* Collapse is desktop only; a stored collapsed flag must not empty the mobile tab. */
-  @media (min-width: 721px) {
+  @media (min-width: 600px) and (min-height: 480px) {
     #diagram-list.collapsed { flex-basis: 40px; width: 40px; }
     #diagram-list.collapsed .pane-label { padding: 8px 0 4px; justify-content: center; font-size: 0; }
     #diagram-list.collapsed #diagram-collapse { font-size: 13px; }
@@ -120,7 +120,7 @@
   .diagram-row .diagram-rename .diagram-rename-save { color: var(--accent); }
   .diagram-row.renaming .diagram-row-menu { display: none; }
 
-  @media (max-width: 720px) {
+  @media (max-width: 599.98px), (max-height: 479.98px) {
     .workspace { flex-direction: column; }
     #diagram-list.active-pane {
       flex: 1 1 auto;
