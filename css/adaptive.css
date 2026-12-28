@@ -46,8 +46,38 @@
   [data-theme="dark"] .theme-switch svg:nth-of-type(1) { display: none; }
 }
 
-/* A finger needs more than the 12px gap to grab the splitter. */
 @media (pointer: coarse) {
+  header { border-radius: 30px; }
+  /* The label opens the color picker too, so it is the target. */
+  #color-row label { min-width: 48px; min-height: 48px; }
+  .error-details { margin-top: 0; }
+  .error-details summary { min-width: 48px; padding: 16px 0; line-height: 16px; }
+  .diagram-rename-input { min-height: 48px; }
+  .diagram-rename button { min-width: 48px; min-height: 48px; }
+  .diagram-row .diagram-row-actions button { min-height: 48px; }
+  .diagram-row .confirm-buttons button { height: 48px; border-radius: 24px; }
+  /* A closed side strip is as wide as the button that opens it. */
+  #diagram-list.collapsed, #pane-source.collapsed { flex-basis: 48px; }
+  #diagram-list.collapsed { width: 48px; }
+  /* A finger needs more than the 12px gap to grab the splitter. */
   #splitter { z-index: 4; }
   #splitter::before { content: ""; position: absolute; inset: 0 -10px; }
+}
+/* 48px buttons in a bar no taller than before. Short screens are already tighter. */
+@media (pointer: coarse) and (min-height: 480px) {
+  header { padding-block: 6px; }
+}
+/* Two header rows of 48px buttons leave a little less room under them. */
+@media (pointer: coarse) and (max-width: 559.98px) and (max-height: 479.98px) {
+  .picker .menu-list { max-height: calc(100dvh - 126px); }
+}
+/* The wider page theme switch takes room from the pickers: the value matters more than the caret. */
+@media (pointer: coarse) and (max-width: 379.98px) {
+  .picker .caret { display: none; }
+}
+/* An open foldable, such as a Galaxy Z Fold8 held upright: 48px buttons fit the
+   one-row header only when they sit closer together. */
+@media (pointer: coarse) and (min-width: 600px) and (max-width: 739.98px) and (min-height: 480px) {
+  header { gap: 4px; }
+  header .btn { padding-inline: 10px; }
 }

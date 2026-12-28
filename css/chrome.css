@@ -107,16 +107,19 @@
     [data-theme="dark"] .theme-switch svg:nth-of-type(1) { display: none; }
   }
 
-  /* Touch screens: 44px minimum targets (WCAG 2.5.5 / platform guidelines). */
+  /* Touch screens: 48px minimum targets. More of them in adaptive.css, for the
+     styles that load after this file. */
   @media (pointer: coarse) {
-    .btn, .btn-sm, .theme-switch { --h: 44px; }
-    .mobile-tabs button { min-height: 44px; }
-    .zoom-controls button { min-width: 44px; height: 44px; border-radius: 22px; }
-    .zoom-controls { border-radius: 28px; }
-    .menu-list button { min-height: 44px; }
-    .diagram-open { min-height: 44px; }
-    .diagram-row-menu { min-width: 44px; min-height: 44px; justify-content: center; }
-    .pane-collapse { width: 44px; height: 44px; border-radius: 22px; }
+    .btn, .btn-sm, .theme-switch { --h: 48px; min-width: 48px; }
+    .mobile-tabs button { min-height: 48px; border-radius: 24px; }
+    .mobile-tabs::before { border-radius: 28px; }
+    .tab-drop { border-radius: 24px; }
+    .zoom-controls button { min-width: 48px; height: 48px; border-radius: 24px; }
+    .zoom-controls { border-radius: 30px; }
+    .menu-list button { min-height: 48px; }
+    .diagram-open { min-height: 48px; }
+    .diagram-row-menu { min-width: 48px; min-height: 48px; justify-content: center; }
+    .pane-collapse { width: 48px; height: 48px; border-radius: 24px; }
   }
   #color-row {
     display: none;

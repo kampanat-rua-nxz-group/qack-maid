@@ -44,6 +44,8 @@ test.describe("row menu popover", () => {
     const cancel = page.locator('[data-action="cancel-delete"]');
     const confirm = page.locator('[data-action="confirm-delete"]');
     await expect(cancel).toBeFocused();
+    // The panel scales in, so two boxes read one after the other differ until it lands.
+    await page.locator(".diagram-row-actions.confirm").evaluate((el) => Promise.allSettled(el.getAnimations().map((a) => a.finished)));
     const [a, b] = [(await cancel.boundingBox())!, (await confirm.boundingBox())!];
     expect(a.y).toBe(b.y);
     expect(a.x).toBeLessThan(b.x);

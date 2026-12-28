@@ -104,7 +104,7 @@ test.describe("mobile header", () => {
 });
 
 test.describe("touch targets", () => {
-  test("every visible button is at least 44x44 on a touch screen", async ({ browser }) => {
+  test("every visible button is at least 48x48 on a touch screen", async ({ browser }) => {
     const { context, page } = await touchPage(browser, 390);
     const tooSmall: string[] = [];
     const collect = async (where: string) => {
@@ -112,7 +112,7 @@ test.describe("touch targets", () => {
         [...document.querySelectorAll("button, [role=tab]")]
           .map((b) => ({ name: (b.getAttribute("aria-label") || b.textContent || "").trim().slice(0, 20), r: b.getBoundingClientRect() }))
           .filter(({ r }) => r.width > 0 && r.height > 0)
-          .filter(({ r }) => r.width < 44 || r.height < 44)
+          .filter(({ r }) => r.width < 48 || r.height < 48)
           .map(({ name, r }) => `${name} ${Math.round(r.width)}x${Math.round(r.height)}`)
       );
       tooSmall.push(...found.map((f) => `${where}: ${f}`));

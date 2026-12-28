@@ -8,6 +8,7 @@ const compact = [
   { width: 385, height: 571 },
   { width: 344, height: 882 },
   { width: 594, height: 368 },
+  { width: 751, height: 475 },
   { width: 361, height: 300 },
   { width: 960, height: 411 },
   { width: 960, height: 340 },
@@ -15,6 +16,7 @@ const compact = [
 ];
 const regular = [
   { width: 600, height: 480 },
+  { width: 616, height: 816 },
   { width: 669, height: 867 },
   { width: 750, height: 832 },
   { width: 836, height: 842 },
@@ -88,6 +90,22 @@ test.describe("touch screens", () => {
       expect(cut).toBe(0);
     });
   }
+
+  test("header stays on one row with the longest values, from 600px up", async ({ page }) => {
+    await open(page, { width: 600, height: 816 });
+    await page.click("#theme-trigger");
+    await page.click('#theme-menu [data-value="neutral"]');
+    await page.click("#preview-bg-trigger");
+    await page.click('#preview-bg-menu [data-value="light"]');
+    const wrapped: string[] = [];
+    for (const width of [600, 616, 640, 669, 700, 719, 720, 739, 740, 768, 859, 860]) {
+      await page.setViewportSize({ width, height: 816 });
+      const { height } = await box(page, "header");
+      const cut = await page.locator(".picker-value").evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).length);
+      if (height > 60 || cut) wrapped.push(`${width}: ${height}px high, ${cut} cut`);
+    }
+    expect(wrapped).toEqual([]);
+  });
 
   test("a finger drags the splitter", async ({ page }) => {
     await open(page, { width: 750, height: 832 });
