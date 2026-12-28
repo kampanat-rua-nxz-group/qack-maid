@@ -40,6 +40,11 @@ These commands also run from `tests/`; select the spec appropriate to the change
 
 ## Behavior to preserve
 
+### Layout
+
+- Two layouts only: compact (one pane behind tabs, under 600px wide or 480px high) and regular (Source beside Preview). Foldable and short-screen rules live in `css/adaptive.css`. No device detection. Sizes to keep working are in `tests/specs/adaptive-layout.spec.ts`.
+- The Preview diagram refits when its pane changes width. The zoom level stays.
+
 ### Editing and persistence
 
 - Autosave preserves Source verbatim, including invalid input. Rendering is separate, so Preview may be stale or absent while Source changes.
