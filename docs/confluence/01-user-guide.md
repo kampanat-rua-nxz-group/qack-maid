@@ -46,7 +46,7 @@ If you edit the same diagram in two tabs, the app does not overwrite either vers
 
 When the text is not valid Mermaid, a banner appears over the preview. If Mermaid reports a line, that line number turns red and **Go to line** takes you there. **Details** shows Mermaid's full message.
 
-The last working diagram stays available while an error is showing. An export made at that moment contains that older diagram, not your latest text.
+The last working diagram stays available while an error is showing. An export made at that moment contains that older diagram, not your latest text, and the message after the export says so.
 
 **Format** fixes indentation and removes blank lines. It does not check or correct syntax.
 

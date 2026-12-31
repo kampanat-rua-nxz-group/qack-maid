@@ -1,9 +1,10 @@
 // Render: Source -> Preview via mermaid.render(), error banner (summary,
 // Go to line, raw Details), jump-to-line.
 // Runtime calls: c4ToFlowchart() (c4-layout.js), applyZoom() (zoom-pan.js), updatePresentAvailability()
-// (presentation/mode.js), setSourceCollapsed(), selectTab(), tabBtns and sourcePaneEl (editor.js).
+// (presentation/mode.js), setSourceCollapsed(), selectTab(), tabBtns and sourcePaneEl (editor.js), openDiagram (diagrams/session.js).
 
 let renderSeq = 0;
+let previewDiagramId; // the Diagram that Preview shows
 
 // Thai has no spaces between words and Mermaid wraps labels only where it finds
 // a break, so mark word boundaries with zero-width spaces. Links stay as written.
@@ -57,13 +58,17 @@ async function render() {
   }
   previewStatusEl.textContent = "Rendering…";
   const id = "graph-" + (++renderSeq);
+  const diagramId = openDiagram.id;
   try {
     const svg = await renderSvg(id, source);
     previewEl.innerHTML = svg;
+    previewDiagramId = diagramId;
     previewEl.classList.remove("has-error");
     clearRenderError();
     applyZoom();
   } catch (err) {
+    // Keep the last good Preview, but never another Diagram's: Export would save it under this name.
+    if (previewDiagramId !== diagramId) previewEl.innerHTML = "";
     previewEl.classList.add("has-error");
     showRenderError((err && err.message) ? err.message : String(err));
     // remove any stray error DOM mermaid injects outside #preview

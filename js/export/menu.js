@@ -24,23 +24,29 @@ function showToast(message) {
   toastEl.textContent = message;
   toastEl.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+  // Long messages stay long enough to read.
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), Math.max(2000, message.length * 70));
 }
 
 // Export always acts on Preview, so every action starts here. A failed render
-// keeps the previous Preview, so the only way to have no Preview is a first render
-// that never succeeded — the diagram has to be fixed before anything can export.
+// keeps the open Diagram's previous Preview, so there is none only when Source is
+// empty or this Diagram has not rendered yet and has to be fixed first.
 function requirePreview() {
-  const svg = previewEl.querySelector("svg");
-  if (!svg) throw new Error("Nothing to export — fix the diagram first");
-  return svg;
+  if (previewEl.querySelector("svg")) return;
+  throw new Error(sourceEl.value.trim() ? "Nothing to export — fix the diagram first" : "Nothing to export — Source is empty");
+}
+
+// A Preview kept through an error is older than Source, so say what was exported.
+function exportedText(done) {
+  return previewEl.classList.contains("has-error") ? done + ", but it shows the diagram from before the error" : done;
 }
 
 const EXPORT_ACTIONS = {
   "download-png": async () => {
     requirePreview();
+    const done = exportedText("PNG downloaded");
     downloadBlob(await buildExportPngBlob(), kebabFileName(openDiagram.name));
-    return "PNG downloaded";
+    return done;
   },
   "copy-png": async () => {
     requirePreview();
@@ -50,8 +56,14 @@ const EXPORT_ACTIONS = {
     // Hand ClipboardItem the pending blob rather than awaiting it first: Safari
     // only honors a clipboard write issued synchronously within the click.
     const item = new ClipboardItem({ "image/png": buildExportPngBlob() });
-    await navigator.clipboard.write([item]);
-    return "PNG copied";
+    const done = exportedText("PNG copied");
+    try {
+      await navigator.clipboard.write([item]);
+    } catch {
+      // The browser's own text is for developers, such as "Failed to execute 'write'…".
+      throw new Error("Could not copy the image — download the PNG file instead");
+    }
+    return done;
   },
 };
 
