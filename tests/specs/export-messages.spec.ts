@@ -1,0 +1,120 @@
+import { test, expect, type Page } from "@playwright/test";
+import { RENDER_SETTLE_MS, seedLibrary } from "./helpers/diagrams";
+
+// What Export tells the user, and that it never exports another Diagram's picture.
+
+const GOOD = "flowchart TD\n A[Alpha] --> B";
+const BROKEN = "flowchart TD\n A[Broken --> B";
+const OLDER = ", but it shows the diagram from before the error";
+
+const toast = (page: Page) => page.locator("#toast");
+
+async function exportVia(page: Page, action: "download-png" | "copy-png") {
+  await page.click("#export-trigger");
+  await page.click(`[data-export="${action}"]`);
+}
+
+// The clipboard is replaced, so a test never depends on browser permissions.
+async function stubClipboard(page: Page, result: "ok" | "denied") {
+  await page.evaluate((result) => {
+    navigator.clipboard.write = async () => {
+      if (result === "denied") {
+        throw new DOMException("Failed to execute 'write' on 'Clipboard': Write permission denied.", "NotAllowedError");
+      }
+    };
+  }, result);
+}
+
+async function openSeeded(page: Page, source = GOOD) {
+  await seedLibrary(page, [
+    { name: "Alpha", source, minutesAgo: 0 },
+    { name: "Broken one", source: BROKEN, minutesAgo: 5 },
+  ]);
+  await page.goto("/index.html");
+}
+
+test.describe("export messages", () => {
+  test("a PNG made while Source has an error says it shows the older diagram", async ({ page }) => {
+    await openSeeded(page);
+    await expect(page.locator("#preview svg")).toBeVisible();
+    await stubClipboard(page, "ok");
+    await page.fill("#source", BROKEN);
+    await expect(page.locator("#error-banner")).toHaveClass(/show/);
+    await expect(page.locator("#preview")).toContainText("Alpha"); // the last good Preview stays
+
+    const download = page.waitForEvent("download");
+    await exportVia(page, "download-png");
+    await download;
+    await expect(toast(page)).toHaveText("PNG downloaded" + OLDER);
+    await exportVia(page, "copy-png");
+    await expect(toast(page)).toHaveText("PNG copied" + OLDER);
+
+    await page.fill("#source", GOOD);
+    await expect(page.locator("#error-banner")).not.toHaveClass(/show/);
+    await exportVia(page, "copy-png");
+    await expect(toast(page)).toHaveText("PNG copied");
+  });
+
+  test("a blocked copy points to the download instead of quoting the browser", async ({ page }) => {
+    await openSeeded(page);
+    await expect(page.locator("#preview svg")).toBeVisible();
+    await stubClipboard(page, "denied");
+    await exportVia(page, "copy-png");
+    await expect(toast(page)).toHaveText("Could not copy the image — download the PNG file instead");
+  });
+
+  test("an empty Source is called empty, not broken", async ({ page }) => {
+    await openSeeded(page);
+    await expect(page.locator("#preview svg")).toBeVisible();
+    await page.fill("#source", "");
+    await expect(page.locator("#preview svg")).toHaveCount(0);
+    await exportVia(page, "download-png");
+    await expect(toast(page)).toHaveText("Nothing to export — Source is empty");
+  });
+
+  test("a long message uses the width of a phone and stays long enough to read", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSeeded(page);
+    await page.evaluate(() => showToast("Could not copy the image — download the PNG file instead"));
+    const { width, left, right } = await toast(page).evaluate((el: HTMLElement) => ({
+      width: el.offsetWidth,
+      left: el.offsetLeft - el.offsetWidth / 2,
+      right: el.offsetLeft + el.offsetWidth / 2,
+    }));
+    expect(width).toBeGreaterThan(300);
+    expect(left).toBeGreaterThanOrEqual(15);
+    expect(right).toBeLessThanOrEqual(375);
+    await page.waitForTimeout(2500);
+    await expect(toast(page)).toHaveClass(/show/);
+    await expect(toast(page)).not.toHaveClass(/show/);
+  });
+});
+
+test.describe("opening a Diagram that has an error", () => {
+  test("Preview drops the other Diagram, so Export cannot save it under this name", async ({ page }) => {
+    await openSeeded(page);
+    await expect(page.locator("#preview svg")).toBeVisible();
+    await page.locator(".diagram-open", { hasText: "Broken one" }).click();
+    await expect(page.locator("#error-banner")).toHaveClass(/show/);
+    await expect(page.locator("#preview svg")).toHaveCount(0);
+
+    let downloads = 0;
+    page.on("download", () => downloads++);
+    await exportVia(page, "download-png");
+    await expect(toast(page)).toHaveText("Nothing to export — fix the diagram first");
+    expect(downloads).toBe(0);
+  });
+
+  test("an edit saved as a new Diagram keeps its last good Preview", async ({ page, context }) => {
+    await openSeeded(page);
+    await expect(page.locator("#preview svg")).toBeVisible();
+    const other = await context.newPage();
+    await other.goto("/index.html");
+    await other.fill("#source", GOOD + "\n B --> C");
+    await page.fill("#source", BROKEN); // forks, because the other tab saved first
+    await expect(toast(page)).toContainText("Changed in another tab");
+    await page.waitForTimeout(RENDER_SETTLE_MS);
+    await expect(page.locator("#error-banner")).toHaveClass(/show/);
+    await expect(page.locator("#preview")).toContainText("Alpha");
+  });
+});

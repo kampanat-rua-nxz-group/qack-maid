@@ -89,7 +89,8 @@ function autosaveSource() {
     openDiagram = { ...openDiagram, rev: result.rev, tab: result.tab };
     notifyDiagramsChanged();
   } else if (result.status === "forked") {
-    // Source stays as typed; only the target Diagram changes.
+    // Source stays as typed; only the target Diagram changes, and Preview goes with it.
+    if (previewDiagramId === openDiagram.id) previewDiagramId = result.id;
     openDiagram = { id: result.id, name: result.name, rev: result.rev, tab: result.tab };
     setOpenId(result.id);
     notifyDiagramsChanged();
