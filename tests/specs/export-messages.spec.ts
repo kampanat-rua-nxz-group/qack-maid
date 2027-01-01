@@ -60,7 +60,7 @@ test.describe("export messages", () => {
     await expect(page.locator("#preview svg")).toBeVisible();
     await stubClipboard(page, "denied");
     await exportVia(page, "copy-png");
-    await expect(toast(page)).toHaveText("Could not copy the image — download the PNG file instead");
+    await expect(toast(page)).toHaveText("Could not copy the image — use Download PNG");
   });
 
   test("an empty Source is called empty, not broken", async ({ page }) => {
@@ -75,7 +75,7 @@ test.describe("export messages", () => {
   test("a long message uses the width of a phone and stays long enough to read", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openSeeded(page);
-    await page.evaluate(() => showToast("Could not copy the image — download the PNG file instead"));
+    await page.evaluate(() => showToast("PNG downloaded, but it shows the diagram from before the error"));
     const { width, left, right } = await toast(page).evaluate((el: HTMLElement) => ({
       width: el.offsetWidth,
       left: el.offsetLeft - el.offsetWidth / 2,
@@ -88,6 +88,38 @@ test.describe("export messages", () => {
     await expect(toast(page)).toHaveClass(/show/);
     await expect(toast(page)).not.toHaveClass(/show/);
   });
+});
+
+test.describe("Export menu wording and message position", () => {
+  test("each item names its own action", async ({ page }) => {
+    await openSeeded(page);
+    await page.click("#export-trigger");
+    await expect(page.getByRole("menuitem", { name: /^Download PNG/ })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Copy PNG", exact: true })).toBeVisible();
+    await expect(page.locator("#png-shortcut")).toBeVisible();
+  });
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 640 }, { width: 844, height: 390 }]) {
+    test(`on a ${viewport.width}x${viewport.height} phone the shortcut is hidden and messages clear the zoom bar`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport, hasTouch: true, isMobile: true });
+      const page = await context.newPage();
+      await openSeeded(page);
+      await page.click('.tab-btn[data-pane="preview"]');
+      await page.click("#export-trigger");
+      await expect(page.locator("#png-shortcut")).toBeHidden();
+      await page.keyboard.press("Escape");
+      for (const message of ["PNG downloaded", "PNG downloaded" + OLDER]) {
+        await page.evaluate((m) => showToast(m), message);
+        await page.waitForTimeout(700); // the toast springs into place
+        const box = (await toast(page).boundingBox())!;
+        const bar = (await page.locator(".zoom-controls").boundingBox())!;
+        const apart = box.y + box.height <= bar.y || box.y >= bar.y + bar.height || box.x + box.width <= bar.x || box.x >= bar.x + bar.width;
+        expect(apart, message).toBe(true);
+        expect(box.y).toBeGreaterThanOrEqual(0);
+      }
+      await context.close();
+    });
+  }
 });
 
 test.describe("opening a Diagram that has an error", () => {

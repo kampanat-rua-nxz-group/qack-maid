@@ -115,6 +115,17 @@ test.describe("Present while the diagram has an error", () => {
   });
 });
 
+test("Present with an empty Source says it is empty, not broken", async ({ page }) => {
+  await page.goto("/index.html");
+  await page.waitForSelector("#preview svg");
+  await page.fill("#source", "");
+  const present = page.locator("#present");
+  await expect(present).toHaveAttribute("aria-disabled", "true");
+  await expect(present).toHaveAccessibleDescription("Nothing to present — Source is empty");
+  await present.click({ force: true });
+  await expect(page.locator("#toast")).toHaveText("Nothing to present — Source is empty");
+});
+
 test.describe("text size", () => {
   test("no visible text is smaller than 12px", async ({ page }) => {
     await page.goto("/index.html");

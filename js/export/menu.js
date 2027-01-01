@@ -19,9 +19,20 @@ function downloadBlob(blob, filename) {
 const exportMenuEl = document.getElementById("export-menu");
 const toastEl = document.getElementById("toast");
 
+// Near the bottom edge, or above the zoom bar when the message would cover it.
+function placeToast() {
+  toastEl.style.bottom = "";
+  const bar = document.querySelector(".zoom-controls").getBoundingClientRect();
+  const right = toastEl.offsetLeft + toastEl.offsetWidth / 2; // CSS centers it on offsetLeft
+  const bottom = toastEl.offsetTop + toastEl.offsetHeight;
+  const covers = bar.width && right > bar.left && right - toastEl.offsetWidth < bar.right && bottom > bar.top && toastEl.offsetTop < bar.bottom;
+  if (covers) toastEl.style.bottom = innerHeight - bar.top + 8 + "px";
+}
+
 let toastTimer;
 function showToast(message) {
   toastEl.textContent = message;
+  placeToast();
   toastEl.classList.add("show");
   clearTimeout(toastTimer);
   // Long messages stay long enough to read.
@@ -61,7 +72,7 @@ const EXPORT_ACTIONS = {
       await navigator.clipboard.write([item]);
     } catch {
       // The browser's own text is for developers, such as "Failed to execute 'write'…".
-      throw new Error("Could not copy the image — download the PNG file instead");
+      throw new Error("Could not copy the image — use Download PNG");
     }
     return done;
   },

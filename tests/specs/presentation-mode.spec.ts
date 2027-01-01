@@ -112,7 +112,7 @@ test.describe("presentation mode", () => {
     await page.fill("#source", "");
     await page.waitForTimeout(400);
     await expect(page.locator("#present")).toBeDisabled();
-    await expect(page.locator("#present")).toHaveAttribute("title", "Fix the error to present");
+    await expect(page.locator("#present")).toHaveAttribute("title", "Nothing to present — Source is empty");
 
     await page.fill("#source", "flowchart TD\n    A --> B");
     await page.waitForTimeout(400);
