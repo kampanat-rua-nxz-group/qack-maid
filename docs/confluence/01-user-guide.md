@@ -66,11 +66,11 @@ These settings apply to every diagram, not only the open one.
 
 Export produces a PNG at twice the diagram's size, with the preview background and a small "Powered by QACK" mark below the diagram. The downloaded file is named after the diagram, so "Login flow" becomes `login-flow.png`.
 
-SVG and transparent backgrounds are not available. If your browser cannot copy images, use the download option.
+SVG and transparent backgrounds are not available. If your browser cannot copy images, use **Download PNG**.
 
 ## Present
 
-Select **Present**, or press **F** when the cursor is not in a text field. The diagram fills the screen. You cannot present while there is a syntax error.
+Select **Present**, or press **F** when the cursor is not in a text field. The diagram fills the screen. You cannot present while there is a syntax error or the source is empty.
 
 [INSERT IMAGE: presentation.png]
 

@@ -1,6 +1,6 @@
 # qack-maid
 
-Offline Mermaid diagram renderer. Paste Mermaid source, get a live preview, export SVG/PNG. No server, no network calls, nothing leaves your browser.
+Offline Mermaid diagram renderer. Paste Mermaid source, get a live preview, export PNG. No server, no network calls, nothing leaves your browser.
 
 ## Live
 
@@ -13,7 +13,7 @@ Offline Mermaid diagram renderer. Paste Mermaid source, get a live preview, expo
 - Diagram theme picker (auto/default/dark/forest/neutral) plus a custom mode with color pickers
 - Independent preview background control (auto/light/dark) to check a diagram against either backdrop
 - Format button normalizes indentation and strips blank lines
-- Export the rendered diagram as SVG or PNG — download it as a file or copy it straight to the clipboard, all from one Export menu
+- Export the rendered diagram as a PNG — download it as a file or copy it straight to the clipboard, all from one Export menu
 - Autosaves your source and theme/background preferences to `localStorage` — nothing is sent anywhere
 - Light/dark page theme switch; the page follows the system until you flip it, and again when you flip it back
 - Named Diagram list in a sidebar (a Diagrams tab on phones, a fold-away strip on open foldables), kept in this browser
