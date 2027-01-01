@@ -46,7 +46,13 @@ async function renderSvg(id, source) {
   return renderWithThaiBreaks(id, source);
 }
 
-async function render() {
+let latestRender = Promise.resolve(); // settles when Preview has caught up with the last render()
+
+function render() {
+  return (latestRender = renderPreview());
+}
+
+async function renderPreview() {
   const source = sourceEl.value;
   if (!source.trim()) {
     previewEl.innerHTML = "";
