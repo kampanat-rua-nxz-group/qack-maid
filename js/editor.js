@@ -3,12 +3,23 @@
 // Load time needs: shared.js. Runtime calls: render(), runExport(), autosaveSource(),
 // replaceSource() (source/keys.js).
 
-let debounceTimer;
+let debounceTimer = null; // set while an edit waits for its Render
 sourceEl.addEventListener("input", () => {
   autosaveSource();
   clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(render, 250);
+  debounceTimer = setTimeout(renderNow, 250);
 });
+
+function renderNow() {
+  clearTimeout(debounceTimer);
+  debounceTimer = null;
+  return render();
+}
+
+// Resolves once Preview shows the latest edit, without waiting out the debounce.
+function settlePreview() {
+  return debounceTimer === null ? latestRender : renderNow();
+}
 
 document.addEventListener("keydown", (e) => {
   if (presenting) return; // every app shortcut except arrows/Esc is suppressed while presenting
@@ -16,8 +27,7 @@ document.addEventListener("keydown", (e) => {
   if (!mod) return;
   if (e.key === "Enter") {
     e.preventDefault();
-    clearTimeout(debounceTimer);
-    render();
+    renderNow();
   } else if (e.key.toLowerCase() === "s") {
     e.preventDefault();
     runExport("download-png");
@@ -142,7 +152,6 @@ function formatMermaid(code) {
 document.getElementById("format").addEventListener("click", () => {
   const formatted = formatMermaid(sourceEl.value);
   if (formatted !== sourceEl.value) replaceSource(formatted);
-  clearTimeout(debounceTimer); // the edit's input event queued a Render; do it now
-  render();
+  renderNow(); // the edit's input event queued a Render; do it now
 });
 

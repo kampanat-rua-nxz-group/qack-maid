@@ -90,6 +90,70 @@ test.describe("export messages", () => {
   });
 });
 
+test.describe("Export right after an edit", () => {
+  const FRESH = "flowchart TD\n Z[Fresh] --> Y";
+
+  // Edits Source and exports in the same task, so the Render is certainly pending.
+  async function editThenExport(page: Page, source: string, how: "shortcut" | "copy") {
+    await openSeeded(page);
+    await expect(page.locator("#preview svg")).toBeVisible();
+    return page.evaluate(
+      async ({ source, how }) => {
+        const w = window as any;
+        const seen = { exported: null as string | null, writtenInClick: false, toast: "" };
+        const build = w.buildExportPngBlob;
+        w.buildExportPngBlob = () => {
+          seen.exported = document.getElementById("preview")!.textContent;
+          return build();
+        };
+        let written = false;
+        navigator.clipboard.write = async ([item]) => {
+          written = true;
+          await item.getType("image/png");
+        };
+        const el = document.getElementById("source") as HTMLTextAreaElement;
+        const toast = document.getElementById("toast")!;
+        el.value = source;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        if (how === "shortcut") {
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "s", ctrlKey: true }));
+        } else {
+          document.querySelector<HTMLElement>('[data-export="copy-png"]')!.click();
+          seen.writtenInClick = written; // Safari refuses a write that starts later
+        }
+        for (let i = 0; i < 100 && !toast.textContent; i++) await new Promise((r) => setTimeout(r, 50));
+        seen.toast = toast.textContent!;
+        return seen;
+      },
+      { source, how },
+    );
+  }
+
+  test("Cmd/Ctrl+S exports the edit just typed", async ({ page }) => {
+    const seen = await editThenExport(page, FRESH, "shortcut");
+    expect(seen.exported).toContain("Fresh");
+    expect(seen.toast).toBe("PNG downloaded");
+  });
+
+  test("Copy PNG exports the edit just typed and still writes inside the click", async ({ page }) => {
+    const seen = await editThenExport(page, FRESH, "copy");
+    expect(seen.exported).toContain("Fresh");
+    expect(seen.writtenInClick).toBe(true);
+    expect(seen.toast).toBe("PNG copied");
+  });
+
+  test("an edit that breaks the diagram is reported", async ({ page }) => {
+    const seen = await editThenExport(page, BROKEN, "shortcut");
+    expect(seen.toast).toBe("PNG downloaded" + OLDER);
+  });
+
+  test("copying right after clearing Source says it is empty", async ({ page }) => {
+    const seen = await editThenExport(page, "", "copy");
+    expect(seen.exported).toBeNull();
+    expect(seen.toast).toBe("Nothing to export — Source is empty");
+  });
+});
+
 test.describe("Export menu wording and message position", () => {
   test("each item names its own action", async ({ page }) => {
     await openSeeded(page);
